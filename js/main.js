@@ -25,7 +25,7 @@
 
     const hud = {
       phase: document.getElementById("hudPhase"),
-      unit: document.getElementById("hudUnit"),
+      iso: document.getElementById("hudIso"),
       stress: document.getElementById("hudStress"),
       flux: document.getElementById("hudFlux"),
       aligned: document.getElementById("hudAligned"),
@@ -46,6 +46,7 @@
     const bridgeStressRenderer = new ns.BridgeStressRenderer(config, ns.OpticalPhysics);
     const viticRenderer = new ns.ViticAssemblyRenderer(config, ns.OpticalPhysics);
     const entitiesRenderer = new ns.EntitiesRenderer(config);
+    const isotopeHudRenderer = new ns.IsotopeHudRenderer(config);
 
     const canvasManager = new ns.CanvasManager(
       canvas,
@@ -73,10 +74,7 @@
         const aligned = state.polariscopes.reduce(function (acc, u) {
           return acc + (u.aligned ? 1 : 0);
         }, 0);
-        const activeUnit = state.polariscopes[state.player.activeUnitId];
-        if (activeUnit) {
-          hud.unit.textContent = activeUnit.code;
-        }
+        hud.iso.textContent = Math.round((state.isotope.activityRatio || 0) * 100) + "%";
         hud.stress.textContent = (state.stressDetection.coveragePct || 0) + "%";
         hud.aligned.textContent = aligned + "/" + state.polariscopes.length;
         hud.flux.textContent = Math.round((state.lightPath.receiverFlux || 0) * 100) + "%";
@@ -98,7 +96,7 @@
         state.mode = paused ? "PAUSED" : "RUNNING";
         hud.status.textContent = paused
           ? "PAUSED — [P/SPACE] RESUME | [.] STEP"
-          : "[1-5] UNIT • [Q/E] POL • [Z/C] ANA • [T/G] TILT • [L] RAYS";
+          : "[1-5] UNIT • [Q/E] POL • [Z/C] ANA • [T/G] TILT • [F] PULSE";
       }
     });
 
@@ -109,9 +107,12 @@
       onStepFrame: function () {
         loop.stepOnce();
       },
+      onPulseCore: function () {
+        ns.IsotopeDecaySystem.triggerCorePulse(state, config);
+      },
       onReset: function () {
         state.reset();
-        hud.status.textContent = "[1-5] UNIT • [Q/E] POL • [Z/C] ANA • [T/G] TILT • [L] RAYS";
+        hud.status.textContent = "[1-5] UNIT • [Q/E] POL • [Z/C] ANA • [T/G] TILT • [F] PULSE";
       }
     });
 
@@ -154,6 +155,10 @@
       entitiesRenderer.render(ctx, st, alpha);
     }, { worldSpace: true });
 
+    renderSystem.registerLayer("isotopeHud", 82, function (ctx, st) {
+      isotopeHudRenderer.render(ctx, st);
+    }, { worldSpace: false });
+
     renderSystem.registerLayer("overlay", 90, function (ctx, st) {
       if (st.isPaused) {
         animationRenderer.renderPauseOverlay(ctx);
@@ -181,6 +186,7 @@
       bridgeStressRenderer,
       viticRenderer,
       entitiesRenderer,
+      isotopeHudRenderer,
       loop,
       hud
     };

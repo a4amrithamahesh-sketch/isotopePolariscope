@@ -181,6 +181,8 @@
         this._toggleQuarterWave();
       } else if (k === "l" || k === "L") {
         this._cycleRayMode();
+      } else if (k === "f" || k === "F") {
+        if (this.callbacks.onPulseCore) this.callbacks.onPulseCore();
       } else if (event.code === "Space" || k === "p" || k === "P") {
         event.preventDefault();
         if (this.callbacks.onTogglePause) this.callbacks.onTogglePause();

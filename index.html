@@ -8,20 +8,20 @@
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
-  <div id="app" class="lab-shell" data-phase="9">
+  <div id="app" class="lab-shell" data-phase="10">
     <header class="lab-header" aria-label="System header">
       <div class="brand-cluster">
         <span class="status-beacon" id="statusBeacon" aria-hidden="true"></span>
         <div class="brand-text">
           <h1 class="system-title">G12288 <span>ISOTOPE POLARISCOPE</span></h1>
-          <p class="system-subtitle">CYCLOTRON OPTICAL BENCH &bull; PHASE <span id="hudPhase">09</span>/20</p>
+          <p class="system-subtitle">CYCLOTRON OPTICAL BENCH &bull; PHASE <span id="hudPhase">10</span>/20</p>
         </div>
       </div>
 
       <div class="telemetry-strip" aria-live="polite">
         <div class="telemetry-cell">
-          <span class="telemetry-label">UNIT</span>
-          <span class="telemetry-value" id="hudUnit">PU-01</span>
+          <span class="telemetry-label">ISO</span>
+          <span class="telemetry-value" id="hudIso">100%</span>
         </div>
         <div class="telemetry-cell">
           <span class="telemetry-label">STRESS</span>
@@ -58,7 +58,7 @@
       <span class="footer-item">CORE: <strong>HALF-LIFE POLARISCOPE</strong></span>
       <span class="footer-item">DIFFICULTY: <strong>HARD</strong></span>
       <span class="footer-item">BENCH CLOCK: <strong id="hudClock">00:00.00</strong></span>
-      <span class="footer-item footer-status" id="hudStatus">[1-5] UNIT &bull; [Q/E] POL &bull; [Z/C] ANA &bull; [T/G] TILT &bull; [L] RAYS</span>
+      <span class="footer-item footer-status" id="hudStatus">[1-5] UNIT &bull; [Q/E] POL &bull; [Z/C] ANA &bull; [T/G] TILT &bull; [F] PULSE</span>
     </footer>
   </div>
 
@@ -66,6 +66,7 @@
   <script src="js/config.js"></script>
   <script src="js/physics/OpticalPhysics.js"></script>
   <script src="js/physics/VectorOptics.js"></script>
+  <script src="js/physics/IsotopeDecaySystem.js"></script>
   <script src="js/physics/BridgeStressSystem.js"></script>
   <script src="js/physics/RayOptics.js"></script>
   <script src="js/entities/Entities.js"></script>
@@ -83,6 +84,7 @@
   <script src="js/render/BridgeStressRenderer.js"></script>
   <script src="js/render/ViticAssemblyRenderer.js"></script>
   <script src="js/render/EntitiesRenderer.js"></script>
+  <script src="js/render/IsotopeHudRenderer.js"></script>
   <script src="js/engine/GameLoop.js"></script>
   <script src="js/main.js"></script>
 </body>

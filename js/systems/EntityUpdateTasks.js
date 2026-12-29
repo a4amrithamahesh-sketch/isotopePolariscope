@@ -3,6 +3,13 @@
   "use strict";
 
   function registerEntityTasks(updateSystem, input) {
+    // 15 — Isotope half-life exponential decay, damping & thermal drift
+    updateSystem.register("isotopeDecay", function (dt, state, config) {
+      if (root.G12288.IsotopeDecaySystem) {
+        root.G12288.IsotopeDecaySystem.updateIsotopeDecay(dt, state, config);
+      }
+    }, 15);
+
     // 25 — Player operator locomotion & calibrator targeting
     updateSystem.register("playerMovement", function (dt, state, config) {
       const pl = state.player;
@@ -98,6 +105,9 @@
             tk.hue === "emerald" ? config.PALETTE.emerald :
             config.PALETTE.cyan;
           state.spawnBurst(tk.x, tk.y, color, 12);
+          if (root.G12288.IsotopeDecaySystem) {
+            root.G12288.IsotopeDecaySystem.onTokenCollected(state, config, tk);
+          }
         }
       }
     }, 32);
@@ -202,6 +212,9 @@
           u.justAlignedTimer = 0.7;
           state.spawnBurst(u.x, u.y, config.PALETTE.emerald, 16);
           state.addCameraShake(3.2);
+          if (root.G12288.IsotopeDecaySystem) {
+            root.G12288.IsotopeDecaySystem.onUnitAligned(state, config, u);
+          }
         } else if (u.justAlignedTimer > 0) {
           u.justAlignedTimer = Math.max(0, u.justAlignedTimer - dt);
         }

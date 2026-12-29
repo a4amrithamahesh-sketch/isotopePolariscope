@@ -7,7 +7,7 @@
     GENRE: "SIMULATION",
     DIFFICULTY: "HARD",
     CORE_MECHANIC: "HALF-LIFE POLARISCOPE",
-    CURRENT_PHASE: 9,
+    CURRENT_PHASE: 10,
     TOTAL_PHASES: 20,
 
     // Logical simulation coordinate space (16:9 precision optical bench)
@@ -185,6 +185,18 @@
       faultRevealThreshold: 0.56,
       elevatedThreshold: 0.62,
       criticalThreshold: 0.85
+    }),
+
+    // Phase 10 Isotope Half-Life Simulation
+    ISOTOPE: Object.freeze({
+      halfLifeSec: 90,
+      initialActivityMBq: 1228.8,
+      minActivityFloor: 0.08,
+      tokenBoostRatio: 0.07,
+      pulseCostEnergy: 25,
+      pulseBoostRatio: 0.14,
+      lockDecayReduction: 0.11,
+      driftRateRadPerSec: 0.022
     })
   });
 

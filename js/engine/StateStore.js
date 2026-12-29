@@ -93,7 +93,7 @@
         vectorOptics: true,
         dynamicStressPatterns: true,
         bridgeStressDetection: true,
-        isotopeDecay: false,
+        isotopeDecay: true,
         audioEngine: false
       };
 
@@ -119,6 +119,24 @@
         totalFaults: 5,
         criticalBayIndex: 0
       };
+
+      this.isotope = {
+        activityRatio: 1.0,
+        prevActivityRatio: 1.0,
+        activityMBq: this.config.ISOTOPE.initialActivityMBq,
+        halfLifeTime: 0,
+        halfLivesElapsed: 0,
+        effectiveLambda: Math.LN2 / this.config.ISOTOPE.halfLifeSec,
+        decayDampingPct: 0,
+        lastMilestone: 0,
+        status: "OPTIMAL",
+        history: [{ t: 0, r: 1.0 }],
+        historyTimer: 0,
+        pulseWaveRadius: 0,
+        pulseWaveAlpha: 0
+      };
+
+      this.notifications = [];
     }
 
     _createBridgeSegments() {
