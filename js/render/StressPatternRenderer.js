@@ -47,50 +47,61 @@
 
     _renderSpecimenField(ctx, u, seg, index, t) {
       const buf = this._ensureBuffer(index);
-      const data = buf.imgData.data;
-      const w = this.texW;
-      const h = this.texH;
+      const qTime = Math.floor(t * 15);
+      const cacheKey =
+        u.specimen.type + "|" +
+        u.angle.toFixed(3) + "|" +
+        u.analyzerAngle.toFixed(3) + "|" +
+        (u.tiltDeg || 0).toFixed(1) + "|" +
+        u.fieldMode + "|" +
+        (u.quarterWaveActive ? 1 : 0) + "|" +
+        qTime;
 
-      const polAng = u.angle;
-      const anaAng = u.analyzerAngle;
-      const isDark = u.fieldMode === "DARK";
-      const qwp = u.quarterWaveActive;
-      const pathFactor = u.pathFactor || 1;
-      const timePulse = Math.sin(t * 1.45 + index * 0.9);
-      const clarity = 0.25 + 0.75 * (u.fringeClarity || 0);
-      const crossDelta = Math.abs((anaAng - polAng) % Math.PI);
-      const sinCross = Math.sin(crossDelta);
-      const cosCross = Math.cos(crossDelta);
+      if (buf.lastKey !== cacheKey) {
+        buf.lastKey = cacheKey;
+        const data = buf.imgData.data;
+        const w = this.texW;
+        const h = this.texH;
 
-      // Update pixel field from actual stress tensor + Jones-like photoelastic interference
-      for (let py = 0; py < h; py += 1) {
-        const v = (py / (h - 1)) * 2 - 1;
-        for (let px = 0; px < w; px += 1) {
-          const uNorm = (px / (w - 1)) * 2 - 1;
-          const stress = this.vo.sampleStressTensor(uNorm, v, u.specimen, pathFactor, timePulse);
-          const thetaRel = (stress.theta + u.targetAngle) - polAng;
+        const polAng = u.angle;
+        const anaAng = u.analyzerAngle;
+        const isDark = u.fieldMode === "DARK";
+        const qwp = u.quarterWaveActive;
+        const pathFactor = u.pathFactor || 1;
+        const timePulse = Math.sin(t * 1.45 + index * 0.9);
+        const clarity = 0.25 + 0.75 * (u.fringeClarity || 0);
+        const crossDelta = Math.abs((anaAng - polAng) % Math.PI);
+        const sinCross = Math.sin(crossDelta);
+        const cosCross = Math.cos(crossDelta);
 
-          const isoclinic = qwp ? 1.0 : Math.pow(Math.sin(2 * thetaRel), 2);
-          const delta = stress.magnitude * 2.15;
-          const isochromatic = Math.pow(Math.sin(delta * 0.5), 2);
+        for (let py = 0; py < h; py += 1) {
+          const v = (py / (h - 1)) * 2 - 1;
+          for (let px = 0; px < w; px += 1) {
+            const uNorm = (px / (w - 1)) * 2 - 1;
+            const stress = this.vo.sampleStressTensor(uNorm, v, u.specimen, pathFactor, timePulse);
+            const thetaRel = (stress.theta + u.targetAngle) - polAng;
 
-          // Combine cross-filter modulation
-          const fieldTerm = isDark
-            ? (isoclinic * isochromatic * (0.28 + 0.72 * sinCross * sinCross))
-            : (1 - isoclinic * isochromatic * (0.28 + 0.72 * cosCross * cosCross));
+            const isoclinic = qwp ? 1.0 : Math.pow(Math.sin(2 * thetaRel), 2);
+            const delta = stress.magnitude * 2.15;
+            const isochromatic = Math.pow(Math.sin(delta * 0.5), 2);
 
-          const rgb = this.vo.sampleIsochromaticRGB(stress.magnitude * (0.72 + 0.35 * clarity));
-          const intensity = Math.max(0.06, Math.min(1, fieldTerm * (0.45 + 0.55 * clarity)));
+            const fieldTerm = isDark
+              ? (isoclinic * isochromatic * (0.28 + 0.72 * sinCross * sinCross))
+              : (1 - isoclinic * isochromatic * (0.28 + 0.72 * cosCross * cosCross));
 
-          const offset = (py * w + px) * 4;
-          data[offset] = Math.round(rgb[0] * intensity);
-          data[offset + 1] = Math.round(rgb[1] * intensity);
-          data[offset + 2] = Math.round(rgb[2] * intensity);
-          data[offset + 3] = Math.round((isDark ? 168 : 132) * (0.35 + 0.65 * intensity));
+            const rgb = this.vo.sampleIsochromaticRGB(stress.magnitude * (0.72 + 0.35 * clarity));
+            const intensity = Math.max(0.06, Math.min(1, fieldTerm * (0.45 + 0.55 * clarity)));
+
+            const offset = (py * w + px) * 4;
+            data[offset] = Math.round(rgb[0] * intensity);
+            data[offset + 1] = Math.round(rgb[1] * intensity);
+            data[offset + 2] = Math.round(rgb[2] * intensity);
+            data[offset + 3] = Math.round((isDark ? 168 : 132) * (0.35 + 0.65 * intensity));
+          }
         }
-      }
 
-      buf.ctx.putImageData(buf.imgData, 0, 0);
+        buf.ctx.putImageData(buf.imgData, 0, 0);
+      }
 
       const gx = seg.x + 8;
       const gy = seg.y + 6;
