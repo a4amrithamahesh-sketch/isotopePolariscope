@@ -285,10 +285,45 @@
       const x = lerp(pl.prevX, pl.x, alpha);
       const y = lerp(pl.prevY, pl.y, alpha);
       const f = pl.facing;
+      const isDashing = pl.dashTimer > 0;
       const moving = Math.abs(pl.vx) > 12;
-      const stride = moving && pl.grounded ? Math.sin(pl.walkCycle) * 7 : 0;
-      const bob = moving && pl.grounded ? Math.abs(Math.cos(pl.walkCycle)) * 2.5 : Math.sin(state.elapsedTime * 3) * 0.8;
+      const stride = moving && pl.grounded && !isDashing ? Math.sin(pl.walkCycle) * 7 : isDashing ? 8 : 0;
+      const bob = moving && pl.grounded && !isDashing ? Math.abs(Math.cos(pl.walkCycle)) * 2.5 : Math.sin(state.elapsedTime * 3) * 0.8;
       const chargeRatio = pl.energy / pl.maxEnergy;
+
+      // Render high-speed thruster dash afterimages & speed streaks
+      if (pl.dashAfterimages && pl.dashAfterimages.length > 0) {
+        ctx.save();
+        for (let i = 0; i < pl.dashAfterimages.length; i += 1) {
+          const img = pl.dashAfterimages[i];
+          const a = Math.max(0, img.life / img.maxLife) * 0.42;
+          ctx.globalAlpha = a;
+          ctx.fillStyle = p.cyan;
+          ctx.beginPath();
+          ctx.roundRect(img.x - 10, img.y - 46, 20, 36, 5);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(img.x, img.y - 52, 8.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+        ctx.restore();
+      }
+
+      if (isDashing) {
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        ctx.strokeStyle = "rgba(180, 248, 255, 0.72)";
+        ctx.lineWidth = 2;
+        for (let s = 0; s < 3; s += 1) {
+          const sy = y - 16 - s * 14;
+          ctx.beginPath();
+          ctx.moveTo(x - f * 12, sy);
+          ctx.lineTo(x - f * (48 + s * 14), sy);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
 
       ctx.save();
       ctx.translate(x, y);
@@ -296,8 +331,17 @@
       // Ground contact shadow
       ctx.fillStyle = "rgba(0, 0, 0, 0.42)";
       ctx.beginPath();
-      ctx.ellipse(0, 1, 16, 4.5, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 1, isDashing ? 22 : 16, 4.5, 0, 0, Math.PI * 2);
       ctx.fill();
+
+      // Diegetic dash cooldown micro-bar beneath operator feet when cooling down
+      if (pl.dashCooldown > 0) {
+        const pct = 1 - pl.dashCooldown / this.config.PLAYER.dashCooldown;
+        ctx.fillStyle = "rgba(10, 24, 38, 0.85)";
+        ctx.fillRect(-16, 7, 32, 3);
+        ctx.fillStyle = pct >= 1 ? p.emerald : p.cyan;
+        ctx.fillRect(-16, 7, Math.round(32 * Math.max(0, Math.min(1, pct))), 3);
+      }
 
       // Hover thruster flare when hopping
       if (!pl.grounded) {

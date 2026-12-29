@@ -106,6 +106,52 @@
     ];
   }
 
+  function triggerPlayerDash(state, config, dir) {
+    const pl = state.player;
+    const cfg = config.PLAYER;
+    const isoSys = root.G12288.IsotopeDecaySystem;
+    const batSys = root.G12288.BatterySystem;
+
+    if (pl.dashTimer > 0) return false;
+    if (pl.dashCooldown > 0) {
+      if (isoSys) isoSys.pushFeedback(state, "DASH COOLING (" + pl.dashCooldown.toFixed(1) + "s)", config.PALETTE.amber, 1.1);
+      return false;
+    }
+
+    if (state.batteries && (state.batteries.core.lockedOut || state.batteries.core.charge < cfg.dashBatteryCost)) {
+      if (isoSys) {
+        isoSys.pushFeedback(
+          state,
+          "DASH RESTRICTED: NEED " + cfg.dashBatteryCost + "% BUS-B",
+          config.PALETTE.danger,
+          1.7
+        );
+      }
+      return false;
+    }
+
+    if (batSys) {
+      batSys.consumeCore(state, cfg.dashBatteryCost);
+    } else {
+      pl.energy = Math.max(0, pl.energy - cfg.dashBatteryCost);
+    }
+
+    const dashDir = dir < 0 ? -1 : dir > 0 ? 1 : pl.facing;
+    pl.dashDir = dashDir;
+    pl.facing = dashDir;
+    pl.dashTimer = cfg.dashDuration;
+    pl.dashCooldown = cfg.dashCooldown;
+    pl.vx = dashDir * cfg.dashSpeed;
+    pl.vy = Math.min(pl.vy, 0);
+
+    state.spawnBurst(pl.x - dashDir * 12, pl.y - 26, config.PALETTE.cyan, 14);
+    state.addCameraShake(2.8);
+    if (isoSys) {
+      isoSys.pushFeedback(state, "THRUSTER DASH (-" + cfg.dashBatteryCost + "% BUS-B)", config.PALETTE.cyan, 1.3);
+    }
+    return true;
+  }
+
   function stepPlayerPhysics(dt, state, config, input) {
     const pl = state.player;
     const cfg = config.PLAYER;
@@ -114,6 +160,17 @@
 
     pl.prevX = pl.x;
     pl.prevY = pl.y;
+
+    // Dash timers & afterimage decay
+    if (pl.dashCooldown > 0) {
+      pl.dashCooldown = Math.max(0, pl.dashCooldown - dt);
+    }
+    for (let i = pl.dashAfterimages.length - 1; i >= 0; i -= 1) {
+      pl.dashAfterimages[i].life -= dt;
+      if (pl.dashAfterimages[i].life <= 0) {
+        pl.dashAfterimages.splice(i, 1);
+      }
+    }
 
     // Timers for responsive platforming
     if (pl.grounded) {
@@ -128,39 +185,56 @@
       pl.jumpBufferTimer = Math.max(0, pl.jumpBufferTimer - dt);
     }
 
-    // Horizontal acceleration & friction
-    let moveDir = 0;
-    if (keys.left) moveDir -= 1;
-    if (keys.right) moveDir += 1;
-
-    const airControl = pl.grounded ? 1.0 : 0.72;
-    if (moveDir !== 0) {
-      pl.vx += moveDir * cfg.accel * airControl * dt;
-      pl.facing = moveDir;
-      if (pl.grounded) {
-        pl.walkCycle += dt * 11;
+    const isDashing = pl.dashTimer > 0;
+    if (isDashing) {
+      pl.dashTimer = Math.max(0, pl.dashTimer - dt);
+      pl.vx = pl.dashDir * cfg.dashSpeed;
+      pl.vy *= 0.25; // Low-gravity horizontal dash suspension
+      pl.dashAfterimages.push({
+        x: pl.x,
+        y: pl.y,
+        facing: pl.facing,
+        life: 0.24,
+        maxLife: 0.24
+      });
+      if (pl.dashAfterimages.length > 8) {
+        pl.dashAfterimages.shift();
       }
     } else {
-      const decel = pl.grounded ? cfg.friction : cfg.friction * 0.35;
-      pl.vx *= Math.exp(-decel * dt);
-      if (Math.abs(pl.vx) < 2) pl.vx = 0;
+      // Horizontal acceleration & friction
+      let moveDir = 0;
+      if (keys.left) moveDir -= 1;
+      if (keys.right) moveDir += 1;
+
+      const airControl = pl.grounded ? 1.0 : 0.72;
+      if (moveDir !== 0) {
+        pl.vx += moveDir * cfg.accel * airControl * dt;
+        pl.facing = moveDir;
+        if (pl.grounded) {
+          pl.walkCycle += dt * 11;
+        }
+      } else {
+        const decel = pl.grounded ? cfg.friction : cfg.friction * 0.35;
+        pl.vx *= Math.exp(-decel * dt);
+        if (Math.abs(pl.vx) < 2) pl.vx = 0;
+      }
+
+      if (pl.vx > cfg.walkSpeed) pl.vx = cfg.walkSpeed;
+      if (pl.vx < -cfg.walkSpeed) pl.vx = -cfg.walkSpeed;
+
+      // Jump execution with coyote time + jump buffer
+      if (pl.jumpBufferTimer > 0 && pl.coyoteTimer > 0) {
+        pl.vy = cfg.hopVelocity;
+        pl.grounded = false;
+        pl.coyoteTimer = 0;
+        pl.jumpBufferTimer = 0;
+        pl.onPlatformId = null;
+        state.spawnBurst(pl.x, pl.y, config.PALETTE.cyan, 6);
+      }
+
+      // Gravity
+      pl.vy = Math.min(820, pl.vy + cfg.gravity * dt);
     }
-
-    if (pl.vx > cfg.walkSpeed) pl.vx = cfg.walkSpeed;
-    if (pl.vx < -cfg.walkSpeed) pl.vx = -cfg.walkSpeed;
-
-    // Jump execution with coyote time + jump buffer
-    if (pl.jumpBufferTimer > 0 && pl.coyoteTimer > 0) {
-      pl.vy = cfg.hopVelocity;
-      pl.grounded = false;
-      pl.coyoteTimer = 0;
-      pl.jumpBufferTimer = 0;
-      pl.onPlatformId = null;
-      state.spawnBurst(pl.x, pl.y, config.PALETTE.cyan, 6);
-    }
-
-    // Gravity
-    pl.vy = Math.min(820, pl.vy + cfg.gravity * dt);
 
     // --- X-Axis movement & solid boundary resolution ---
     pl.x += pl.vx * dt;
@@ -330,6 +404,7 @@
     getPlayerAABB: getPlayerAABB,
     createWorldColliders: createWorldColliders,
     createEquipmentZones: createEquipmentZones,
+    triggerPlayerDash: triggerPlayerDash,
     stepPlayerPhysics: stepPlayerPhysics,
     interactWithActiveEquipment: interactWithActiveEquipment
   };

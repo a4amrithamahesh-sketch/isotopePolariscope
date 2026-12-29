@@ -14,7 +14,7 @@
       const p = this.config.PALETTE;
       const t = state.elapsedTime;
 
-      this._drawDualBatteryPanel(ctx, bs, t, p);
+      this._drawDualBatteryPanel(ctx, state, bs, t, p);
       if (bs.anyLow) {
         this._drawLowBatteryBanner(ctx, bs, t, p);
       }
@@ -27,7 +27,7 @@
       return defaultCol;
     }
 
-    _drawDualBatteryPanel(ctx, bs, t, p) {
+    _drawDualBatteryPanel(ctx, state, bs, t, p) {
       const x = this.config.WORLD_WIDTH - 274;
       const y = 574;
       const w = 248;
@@ -48,9 +48,17 @@
       ctx.fillStyle = p.cyan;
       ctx.fillText("DUAL POWER BUS", x + 10, y + 16);
 
+      const dashCost = this.config.PLAYER.dashBatteryCost;
+      const dashReady = state.player.dashCooldown <= 0 && !bs.core.lockedOut && bs.core.charge >= dashCost;
       ctx.textAlign = "right";
-      ctx.fillStyle = bs.anyCritical ? p.danger : bs.anyLow ? p.amber : p.emerald;
-      ctx.fillText(bs.anyCritical ? "FAULT" : bs.anyLow ? "LOW WARN" : "NOMINAL", x + w - 10, y + 16);
+      ctx.fillStyle = dashReady ? p.emerald : p.amber;
+      ctx.fillText(
+        state.player.dashCooldown > 0
+          ? "DASH " + state.player.dashCooldown.toFixed(1) + "s"
+          : dashReady ? "DASH RDY" : "DASH LOW",
+        x + w - 10,
+        y + 16
+      );
 
       this._drawBatteryBar(ctx, x + 10, y + 26, w - 20, bs.optics, p.cyan, t, p);
       this._drawBatteryBar(ctx, x + 10, y + 56, w - 20, bs.core, p.emerald, t, p);

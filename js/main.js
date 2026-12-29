@@ -102,7 +102,7 @@
         state.mode = paused ? "PAUSED" : "RUNNING";
         hud.status.textContent = paused
           ? "PAUSED — [P/SPACE] RESUME | [.] STEP"
-          : "[1-5] UNIT • [Q/E] POL • [Z/C] ANA • [T/G] TILT • [F] PULSE";
+          : "[A/D] MOVE • [K / 2×A/D] DASH • [H] SHUNT • [F] PULSE";
       }
     });
 
@@ -119,12 +119,15 @@
       onShuntPower: function () {
         ns.BatterySystem.shuntBetweenBuses(state, config);
       },
+      onDash: function (dir) {
+        ns.CollisionSystem.triggerPlayerDash(state, config, dir);
+      },
       onInteract: function () {
         ns.CollisionSystem.interactWithActiveEquipment(state, config);
       },
       onReset: function () {
         state.reset();
-        hud.status.textContent = "[A/D/W] MOVE • [I] EQUIP • [H] SHUNT BUS • [F] PULSE";
+        hud.status.textContent = "[A/D] MOVE • [K / 2×A/D] DASH • [H] SHUNT • [F] PULSE";
       }
     });
 

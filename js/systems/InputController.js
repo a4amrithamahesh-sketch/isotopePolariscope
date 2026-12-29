@@ -30,6 +30,8 @@
         lastY: 0
       };
 
+      this._lastTap = { left: 0, right: 0 };
+
       this._onKeyDown = this._onKeyDown.bind(this);
       this._onKeyUp = this._onKeyUp.bind(this);
       this._onPointerMove = this._onPointerMove.bind(this);
@@ -155,9 +157,27 @@
       }
 
       if (k === "ArrowLeft" || k === "a" || k === "A") {
+        if (!event.repeat) {
+          const now = performance.now();
+          if (now - this._lastTap.left <= this.state.config.PLAYER.doubleTapWindowMs) {
+            if (this.callbacks.onDash) this.callbacks.onDash(-1);
+          }
+          this._lastTap.left = now;
+        }
         this.keys.left = true;
       } else if (k === "ArrowRight" || k === "d" || k === "D") {
+        if (!event.repeat) {
+          const now = performance.now();
+          if (now - this._lastTap.right <= this.state.config.PLAYER.doubleTapWindowMs) {
+            if (this.callbacks.onDash) this.callbacks.onDash(1);
+          }
+          this._lastTap.right = now;
+        }
         this.keys.right = true;
+      } else if (k === "k" || k === "K" || event.code === "ShiftRight") {
+        if (!event.repeat && this.callbacks.onDash) {
+          this.callbacks.onDash(this.state.player.facing);
+        }
       } else if (k === "ArrowUp" || k === "w" || k === "W") {
         this.keys.up = true;
         event.preventDefault();

@@ -7,7 +7,7 @@
     GENRE: "SIMULATION",
     DIFFICULTY: "HARD",
     CORE_MECHANIC: "HALF-LIFE POLARISCOPE",
-    CURRENT_PHASE: 12,
+    CURRENT_PHASE: 13,
     TOTAL_PHASES: 20,
 
     // Logical simulation coordinate space (16:9 precision optical bench)
@@ -121,6 +121,11 @@
       startX: 300,
       groundY: 548,
       walkSpeed: 290,
+      dashSpeed: 820,
+      dashDuration: 0.18,
+      dashCooldown: 1.15,
+      dashBatteryCost: 14,
+      doubleTapWindowMs: 260,
       accel: 1650,
       friction: 11,
       hopVelocity: -360,
