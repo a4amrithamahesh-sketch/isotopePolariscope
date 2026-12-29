@@ -90,6 +90,8 @@
         crossFilters: true,
         stressField: true,
         lightRays: true,
+        vectorOptics: true,
+        dynamicStressPatterns: true,
         isotopeDecay: false,
         audioEngine: false
       };

@@ -12,7 +12,7 @@
       this.optics = optics;
     }
 
-    render(ctx, state, alpha) {
+    renderBase(ctx, state, alpha) {
       const p = this.config.PALETTE;
       const interp = Math.max(0, Math.min(1, alpha));
       const units = state.polariscopes;
@@ -21,10 +21,16 @@
       // 1. Optical bench illuminator hoods & analyzer stanchions mounted per bay
       this._drawOpticalMountStacks(ctx, units, segs, p);
 
-      // 2. Transparent glass specimens with live photoelastic stress fringes
+      // 2. Transparent glass specimens (base tint & structural bevels)
       for (let i = 0; i < units.length; i += 1) {
         this._drawGlassSpecimen(ctx, units[i], segs[i], state.elapsedTime, interp, p);
       }
+    }
+
+    render(ctx, state, alpha) {
+      const p = this.config.PALETTE;
+      const interp = Math.max(0, Math.min(1, alpha));
+      const units = state.polariscopes;
 
       // 3. Interactive dual-ring Polarizer + Analyzer cross-filter assemblies
       for (let i = 0; i < units.length; i += 1) {
@@ -109,48 +115,35 @@
       ctx.fill();
 
       // Clip photoelastic stress fringe field inside the exact glass specimen geometry
-      ctx.save();
-      ctx.clip();
+      // (Dynamic pixel-accurate stress map is drawn by StressPatternRenderer when enabled)
+      if (!root.G12288.StressPatternRenderer) {
+        ctx.save();
+        ctx.clip();
 
-      const fringePower = isDark ? Math.max(0.12, clarity) : 0.28 + clarity * 0.62;
-      const bandCount = 5;
-      const isoclinicStrength = u.quarterWaveActive
-        ? 1.0
-        : 0.25 + 0.75 * Math.pow(Math.sin(2 * thetaRel + Math.PI * 0.5), 2);
+        const fringePower = isDark ? Math.max(0.12, clarity) : 0.28 + clarity * 0.62;
+        const bandCount = 5;
+        const isoclinicStrength = u.quarterWaveActive
+          ? 1.0
+          : 0.25 + 0.75 * Math.pow(Math.sin(2 * thetaRel + Math.PI * 0.5), 2);
 
-      // Dual-lobe stress concentration fringes around specimen geometry features
-      const lobes = this._getSpecimenStressLobes(u.specimen.type, cx, cy, gw, gh);
-      for (let li = 0; li < lobes.length; li += 1) {
-        const lobe = lobes[li];
-        for (let b = bandCount; b >= 1; b -= 1) {
-          const order = (b / bandCount) * u.specimen.retardation * (0.75 + 0.25 * Math.sin(t * 1.4 + u.id));
-          const radX = (lobe.rx * b) / bandCount;
-          const radY = (lobe.ry * b) / bandCount;
-          const alphaBand = (0.14 + 0.36 * fringePower) * isoclinicStrength * (1 - (b - 1) * 0.14);
+        const lobes = this._getSpecimenStressLobes(u.specimen.type, cx, cy, gw, gh);
+        for (let li = 0; li < lobes.length; li += 1) {
+          const lobe = lobes[li];
+          for (let b = bandCount; b >= 1; b -= 1) {
+            const order = (b / bandCount) * u.specimen.retardation * (0.75 + 0.25 * Math.sin(t * 1.4 + u.id));
+            const radX = (lobe.rx * b) / bandCount;
+            const radY = (lobe.ry * b) / bandCount;
+            const alphaBand = (0.14 + 0.36 * fringePower) * isoclinicStrength * (1 - (b - 1) * 0.14);
 
-          ctx.strokeStyle = this.optics.sampleIsochromaticColor(order, Math.min(0.85, alphaBand));
-          ctx.lineWidth = 4.2;
-          ctx.beginPath();
-          ctx.ellipse(lobe.x, lobe.y, radX, radY, lobe.rot + thetaRel * 0.22, 0, Math.PI * 2);
-          ctx.stroke();
+            ctx.strokeStyle = this.optics.sampleIsochromaticColor(order, Math.min(0.85, alphaBand));
+            ctx.lineWidth = 4.2;
+            ctx.beginPath();
+            ctx.ellipse(lobe.x, lobe.y, radX, radY, lobe.rot + thetaRel * 0.22, 0, Math.PI * 2);
+            ctx.stroke();
+          }
         }
+        ctx.restore();
       }
-
-      // Isoclinic dark extinction brushes (suppressed when Quarter-Wave λ/4 plate is active!)
-      if (!u.quarterWaveActive && isDark) {
-        const brushAlpha = 0.28 * (1 - Math.abs(Math.sin(2 * thetaRel)));
-        if (brushAlpha > 0.03) {
-          ctx.save();
-          ctx.translate(cx, cy);
-          ctx.rotate(u.isoclinicAngle || 0);
-          ctx.fillStyle = "rgba(3, 8, 16, " + brushAlpha.toFixed(3) + ")";
-          ctx.fillRect(-gw, -5, gw * 2, 10);
-          ctx.fillRect(-5, -gh, 10, gh * 2);
-          ctx.restore();
-        }
-      }
-
-      ctx.restore();
 
       // Specimen chamfer outline
       ctx.strokeStyle = u.aligned ? p.emerald : "rgba(170, 238, 255, 0.5)";
@@ -450,7 +443,7 @@
       const x = this.config.WORLD_WIDTH - 284;
       const y = 44;
       const w = 258;
-      const h = 148;
+      const h = 166;
 
       const polAng = lerp(u.prevAngle, u.angle, alpha);
       const anaAng = lerp(u.prevAnalyzerAngle, u.analyzerAngle, alpha);
@@ -460,6 +453,10 @@
       const crossDeg = Math.round(u.crossAngleDeg || 0);
       const transPct = Math.round((u.transmission || 0) * 100);
       const clarityPct = Math.round((u.fringeClarity || 0) * 100);
+      const vo = u.vectorOptics;
+      const jonesPct = vo ? Math.round(vo.jonesIntensity * 100) : transPct;
+      const reflPct = vo ? (vo.fresnelR * 100).toFixed(1) : "4.2";
+      const ellip = vo ? vo.ellipticity.toFixed(2) : "0.00";
       const fineActive = root.PolariscopeApp && root.PolariscopeApp.inputController && root.PolariscopeApp.inputController.keys.fine;
 
       ctx.save();
@@ -495,8 +492,8 @@
         ["POL / ANA", pDeg + "° / " + aDeg + "°", p.cyan],
         ["TILT / TGT", tStr + " / " + targetTStr, Math.abs(tiltDeg - u.targetTiltDeg) <= 5.5 ? p.emerald : p.amber],
         ["CROSS Δθ", crossDeg + "° (" + u.fieldMode + ")", p.amber],
-        ["PATH / T", (u.pathFactor || 1).toFixed(2) + "× | " + transPct + "%", p.textPrimary],
-        ["RETARD.", (u.retardationNm || 0) + " nm", u.aligned ? p.emerald : p.violet]
+        ["JONES / E", jonesPct + "% | ε=" + ellip, p.cyan],
+        ["FRESNEL R", reflPct + "%  (" + (u.retardationNm || 0) + "nm)", u.aligned ? p.emerald : p.violet]
       ];
 
       for (let i = 0; i < rows.length; i += 1) {

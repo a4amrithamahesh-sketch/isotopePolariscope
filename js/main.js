@@ -26,7 +26,7 @@
     const hud = {
       phase: document.getElementById("hudPhase"),
       unit: document.getElementById("hudUnit"),
-      tilt: document.getElementById("hudTilt"),
+      jones: document.getElementById("hudJones"),
       flux: document.getElementById("hudFlux"),
       aligned: document.getElementById("hudAligned"),
       fps: document.getElementById("hudFps"),
@@ -42,6 +42,7 @@
     const cyclotronRenderer = new ns.CyclotronLabRenderer(config);
     const animationRenderer = new ns.AnimationRenderer(config);
     const lightRayRenderer = new ns.LightRayRenderer(config, ns.OpticalPhysics);
+    const stressPatternRenderer = new ns.StressPatternRenderer(config, ns.VectorOptics);
     const viticRenderer = new ns.ViticAssemblyRenderer(config, ns.OpticalPhysics);
     const entitiesRenderer = new ns.EntitiesRenderer(config);
 
@@ -73,9 +74,9 @@
         }, 0);
         const activeUnit = state.polariscopes[state.player.activeUnitId];
         if (activeUnit) {
-          const td = activeUnit.tiltDeg || 0;
           hud.unit.textContent = activeUnit.code;
-          hud.tilt.textContent = (td >= 0 ? "+" : "") + td.toFixed(1) + "°";
+          const jPct = activeUnit.vectorOptics ? Math.round(activeUnit.vectorOptics.jonesIntensity * 100) : 0;
+          hud.jones.textContent = jPct + "%";
         }
         hud.aligned.textContent = aligned + "/" + state.polariscopes.length;
         hud.flux.textContent = Math.round((state.lightPath.receiverFlux || 0) * 100) + "%";
@@ -129,8 +130,16 @@
       animationRenderer.render(ctx, st, alpha);
     }, { worldSpace: true });
 
+    renderSystem.registerLayer("viticBase", 23, function (ctx, st, alpha) {
+      viticRenderer.renderBase(ctx, st, alpha);
+    }, { worldSpace: true });
+
     renderSystem.registerLayer("lightRays", 24, function (ctx, st) {
       lightRayRenderer.render(ctx, st);
+    }, { worldSpace: true });
+
+    renderSystem.registerLayer("stressPatterns", 25, function (ctx, st) {
+      stressPatternRenderer.render(ctx, st);
     }, { worldSpace: true });
 
     renderSystem.registerLayer("viticAssembly", 26, function (ctx, st, alpha) {
@@ -164,6 +173,7 @@
       cyclotronRenderer,
       animationRenderer,
       lightRayRenderer,
+      stressPatternRenderer,
       viticRenderer,
       entitiesRenderer,
       loop,

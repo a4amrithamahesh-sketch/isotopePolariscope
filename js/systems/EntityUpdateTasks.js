@@ -210,6 +210,16 @@
       state.opticsMetrics = optics.computeBenchMetrics(units);
     }, 35);
 
+    // 36 — Vector Fresnel reflection & Jones-matrix polarization state per unit
+    updateSystem.register("vectorOptics", function (dt, state, config) {
+      const vo = root.G12288.VectorOptics;
+      if (!vo) return;
+      const units = state.polariscopes;
+      for (let i = 0; i < units.length; i += 1) {
+        vo.updateUnitVectorOptics(units[i], config);
+      }
+    }, 36);
+
     // 38 — Polarized light ray propagation, Snell refraction & birefringence split
     updateSystem.register("rayOptics", function (dt, state, config) {
       if (root.G12288.RayOptics) {

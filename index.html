@@ -8,13 +8,13 @@
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
-  <div id="app" class="lab-shell" data-phase="7">
+  <div id="app" class="lab-shell" data-phase="8">
     <header class="lab-header" aria-label="System header">
       <div class="brand-cluster">
         <span class="status-beacon" id="statusBeacon" aria-hidden="true"></span>
         <div class="brand-text">
           <h1 class="system-title">G12288 <span>ISOTOPE POLARISCOPE</span></h1>
-          <p class="system-subtitle">CYCLOTRON OPTICAL BENCH &bull; PHASE <span id="hudPhase">07</span>/20</p>
+          <p class="system-subtitle">CYCLOTRON OPTICAL BENCH &bull; PHASE <span id="hudPhase">08</span>/20</p>
         </div>
       </div>
 
@@ -24,8 +24,8 @@
           <span class="telemetry-value" id="hudUnit">PU-01</span>
         </div>
         <div class="telemetry-cell">
-          <span class="telemetry-label">TILT</span>
-          <span class="telemetry-value" id="hudTilt">0.0°</span>
+          <span class="telemetry-label">JONES</span>
+          <span class="telemetry-value" id="hudJones">0%</span>
         </div>
         <div class="telemetry-cell">
           <span class="telemetry-label">FLUX</span>
@@ -65,6 +65,7 @@
   <!-- Deterministic script load order (compatible with both file:// and http://) -->
   <script src="js/config.js"></script>
   <script src="js/physics/OpticalPhysics.js"></script>
+  <script src="js/physics/VectorOptics.js"></script>
   <script src="js/physics/RayOptics.js"></script>
   <script src="js/entities/Entities.js"></script>
   <script src="js/engine/StateStore.js"></script>
@@ -77,6 +78,7 @@
   <script src="js/render/CyclotronLabRenderer.js"></script>
   <script src="js/render/AnimationRenderer.js"></script>
   <script src="js/render/LightRayRenderer.js"></script>
+  <script src="js/render/StressPatternRenderer.js"></script>
   <script src="js/render/ViticAssemblyRenderer.js"></script>
   <script src="js/render/EntitiesRenderer.js"></script>
   <script src="js/engine/GameLoop.js"></script>
