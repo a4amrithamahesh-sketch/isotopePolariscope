@@ -230,6 +230,9 @@
 
     // 55 — Scientific game objectives evaluation
     updateSystem.register("scientificObjectives", function (dt, state) {
+      if (root.G12288.LevelSystem) {
+        root.G12288.LevelSystem.updateLevelGuidance(dt, state);
+      }
       const objs = state.objectives;
       const units = state.polariscopes;
       let alignedCount = 0;

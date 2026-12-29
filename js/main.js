@@ -50,6 +50,7 @@
     const physicsDebugRenderer = new ns.PhysicsDebugRenderer(config, ns.CollisionSystem);
     const isotopeHudRenderer = new ns.IsotopeHudRenderer(config);
     const batteryHudRenderer = new ns.BatteryHudRenderer(config);
+    const levelHudRenderer = new ns.LevelHudRenderer(config);
 
     const canvasManager = new ns.CanvasManager(
       canvas,
@@ -182,6 +183,10 @@
       batteryHudRenderer.render(ctx, st);
     }, { worldSpace: false });
 
+    renderSystem.registerLayer("levelHud", 84, function (ctx, st) {
+      levelHudRenderer.render(ctx, st);
+    }, { worldSpace: false });
+
     renderSystem.registerLayer("overlay", 90, function (ctx, st) {
       if (st.isPaused) {
         animationRenderer.renderPauseOverlay(ctx);
@@ -212,6 +217,7 @@
       physicsDebugRenderer,
       isotopeHudRenderer,
       batteryHudRenderer,
+      levelHudRenderer,
       loop,
       hud
     };

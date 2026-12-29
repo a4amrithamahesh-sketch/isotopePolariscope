@@ -144,6 +144,20 @@
         this.player.energy = this.batteries.core.charge;
       }
 
+      const lvlSys = root.G12288.LevelSystem;
+      const lvlCfg = lvlSys ? lvlSys.getLevelConfig(1) : null;
+      this.level = lvlCfg ? {
+        id: lvlCfg.id,
+        code: lvlCfg.code,
+        name: lvlCfg.name,
+        calmMode: lvlCfg.calmMode,
+        decayEnabled: lvlCfg.decayEnabled,
+        instructions: lvlCfg.instructions,
+        initialAngleRad: this.polariscopes[0] ? this.polariscopes[0].angle : 0,
+        steps: { moved: false, rotated: false, aligned: false },
+        completed: false
+      } : null;
+
       this.notifications = [];
 
       const cs = root.G12288.CollisionSystem;

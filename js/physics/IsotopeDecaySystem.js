@@ -81,7 +81,7 @@
     iso.decayDampingPct = Math.round((1 - damping) * 100);
     iso.halfLifeTime += dt;
 
-    if (!state.allObjectivesComplete) {
+    if (!state.allObjectivesComplete && (!state.level || state.level.decayEnabled)) {
       iso.activityRatio = Math.max(cfg.minActivityFloor, iso.activityRatio * Math.exp(-effectiveLambda * dt));
     }
 

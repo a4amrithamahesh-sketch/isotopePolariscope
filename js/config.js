@@ -7,7 +7,7 @@
     GENRE: "SIMULATION",
     DIFFICULTY: "HARD",
     CORE_MECHANIC: "HALF-LIFE POLARISCOPE",
-    CURRENT_PHASE: 13,
+    CURRENT_PHASE: 14,
     TOTAL_PHASES: 20,
 
     // Logical simulation coordinate space (16:9 precision optical bench)
@@ -104,15 +104,15 @@
       ambientParticleCount: 44
     }),
 
-    // Transparent Glass Bridge Structural Layout (centerpiece for polariscope units)
+    // Transparent Glass Bridge Structural Layout (Level 1 single-bay calm span)
     BRIDGE: Object.freeze({
-      startX: 250,
-      endX: 1030,
+      startX: 460,
+      endX: 820,
       deckY: 378,
       deckHeight: 68,
       thickness: 14,
-      bayCount: 5,
-      pillarOffsets: Object.freeze([0, 1, 2, 3, 4, 5]),
+      bayCount: 1,
+      pillarOffsets: Object.freeze([0, 1]),
       abutmentWidth: 66
     }),
 
@@ -139,10 +139,10 @@
       interactRadius: 175
     }),
 
-    // Interactive Polariscope Units (mounted over bridge bays BG-01..BG-05)
+    // Interactive Polariscope Units (Level 1 single rig)
     POLARISCOPES: Object.freeze({
       unitYOffset: 34,
-      radius: 30,
+      radius: 34,
       rotateSpeed: 1.85,
       analyzerRotateSpeed: 1.75,
       tiltSpeedDeg: 46,
@@ -151,24 +151,20 @@
       fineMultiplier: 0.22,
       rotationDamping: 12,
       glassRefractiveIndex: 1.52,
-      alignmentToleranceDeg: 8.0,
-      targetAnglesDeg: Object.freeze([25, 118, 62, 154, 90]),
-      initialAnglesDeg: Object.freeze([78, 34, 146, 82, 18]),
-      analyzerOffsetsDeg: Object.freeze([108, 72, 102, 74, 112]),
-      targetTiltsDeg: Object.freeze([0, -10, 12, -8, 6]),
-      initialTiltsDeg: Object.freeze([14, 8, -12, 10, -14]),
+      alignmentToleranceDeg: 8.5,
+      targetAnglesDeg: Object.freeze([35]),
+      initialAnglesDeg: Object.freeze([112]),
+      analyzerOffsetsDeg: Object.freeze([90]),
+      targetTiltsDeg: Object.freeze([0]),
+      initialTiltsDeg: Object.freeze([0]),
       specimens: Object.freeze([
-        Object.freeze({ type: "notched-beam", label: "NOTCHED BEAM", retardation: 2.2, thicknessMm: 12 }),
-        Object.freeze({ type: "twin-hole", label: "TWIN-HOLE GUSSET", retardation: 2.8, thicknessMm: 14 }),
-        Object.freeze({ type: "arch-rib", label: "ARCH RIB SPAN", retardation: 2.0, thicknessMm: 10 }),
-        Object.freeze({ type: "center-crack", label: "FRACTURE PLATE", retardation: 3.1, thicknessMm: 15 }),
-        Object.freeze({ type: "stepped-truss", label: "STEPPED TRUSS", retardation: 2.5, thicknessMm: 12 })
+        Object.freeze({ type: "notched-beam", label: "NOTCHED BEAM", retardation: 2.2, thicknessMm: 12 })
       ])
     }),
 
     // Lightweight Floating Energy Tokens
     TOKENS: Object.freeze({
-      count: 10,
+      count: 4,
       radius: 10,
       energyValue: 10
     }),

@@ -8,13 +8,13 @@
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
-  <div id="app" class="lab-shell" data-phase="13">
+  <div id="app" class="lab-shell" data-phase="14">
     <header class="lab-header" aria-label="System header">
       <div class="brand-cluster">
         <span class="status-beacon" id="statusBeacon" aria-hidden="true"></span>
         <div class="brand-text">
           <h1 class="system-title">G12288 <span>ISOTOPE POLARISCOPE</span></h1>
-          <p class="system-subtitle">CYCLOTRON OPTICAL BENCH &bull; PHASE <span id="hudPhase">13</span>/20</p>
+          <p class="system-subtitle">CYCLOTRON OPTICAL BENCH &bull; PHASE <span id="hudPhase">14</span>/20</p>
         </div>
       </div>
 
@@ -62,7 +62,7 @@
       <span class="footer-item">CORE: <strong>HALF-LIFE POLARISCOPE</strong></span>
       <span class="footer-item">DIFFICULTY: <strong>HARD</strong></span>
       <span class="footer-item">BENCH CLOCK: <strong id="hudClock">00:00.00</strong></span>
-      <span class="footer-item footer-status" id="hudStatus">[A/D] MOVE &bull; [K / 2×A/D] DASH &bull; [H] SHUNT &bull; [F] PULSE</span>
+      <span class="footer-item footer-status" id="hudStatus">LVL-01 CALIBRATION &bull; [A/D] MOVE &bull; [Q/E] ROTATE FILTER &bull; [R] RESET</span>
     </footer>
   </div>
 
@@ -76,6 +76,7 @@
   <script src="js/physics/CollisionSystem.js"></script>
   <script src="js/physics/BatterySystem.js"></script>
   <script src="js/entities/Entities.js"></script>
+  <script src="js/systems/LevelSystem.js"></script>
   <script src="js/engine/StateStore.js"></script>
   <script src="js/engine/CanvasManager.js"></script>
   <script src="js/systems/InputController.js"></script>
@@ -93,6 +94,7 @@
   <script src="js/render/PhysicsDebugRenderer.js"></script>
   <script src="js/render/IsotopeHudRenderer.js"></script>
   <script src="js/render/BatteryHudRenderer.js"></script>
+  <script src="js/render/LevelHudRenderer.js"></script>
   <script src="js/engine/GameLoop.js"></script>
   <script src="js/main.js"></script>
 </body>
