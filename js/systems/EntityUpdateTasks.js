@@ -210,6 +210,13 @@
       state.opticsMetrics = optics.computeBenchMetrics(units);
     }, 35);
 
+    // 38 — Polarized light ray propagation, Snell refraction & birefringence split
+    updateSystem.register("rayOptics", function (dt, state, config) {
+      if (root.G12288.RayOptics) {
+        root.G12288.RayOptics.solveLightPath(state, config);
+      }
+    }, 38);
+
     // 45 — Short-lived FX burst particles
     updateSystem.register("fxParticles", function (dt, state) {
       const fx = state.fxParticles;

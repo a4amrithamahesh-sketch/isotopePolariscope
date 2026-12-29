@@ -128,6 +128,12 @@
       u.inspected = true;
     }
 
+    _cycleRayMode() {
+      const order = ["FULL", "MINIMAL", "OFF"];
+      const idx = order.indexOf(this.state.lightPath.visMode);
+      this.state.lightPath.visMode = order[(idx + 1) % order.length];
+    }
+
     _onContextMenu(event) {
       event.preventDefault();
     }
@@ -173,6 +179,8 @@
         this._toggleFieldMode();
       } else if (k === "v" || k === "V") {
         this._toggleQuarterWave();
+      } else if (k === "l" || k === "L") {
+        this._cycleRayMode();
       } else if (event.code === "Space" || k === "p" || k === "P") {
         event.preventDefault();
         if (this.callbacks.onTogglePause) this.callbacks.onTogglePause();

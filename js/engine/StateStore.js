@@ -89,6 +89,7 @@
         viticAssembly: true,
         crossFilters: true,
         stressField: true,
+        lightRays: true,
         isotopeDecay: false,
         audioEngine: false
       };
@@ -98,6 +99,14 @@
         avgClarity: 0,
         alignedCount: 0,
         crossedCount: 0
+      };
+
+      this.lightPath = {
+        visMode: "FULL", // "FULL" | "MINIMAL" | "OFF"
+        horizontalRays: [],
+        probeRays: [],
+        receiverFlux: 0.5,
+        birefringenceSplitAvg: 0
       };
     }
 

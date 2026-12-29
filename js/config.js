@@ -7,7 +7,7 @@
     GENRE: "SIMULATION",
     DIFFICULTY: "HARD",
     CORE_MECHANIC: "HALF-LIFE POLARISCOPE",
-    CURRENT_PHASE: 6,
+    CURRENT_PHASE: 7,
     TOTAL_PHASES: 20,
 
     // Logical simulation coordinate space (16:9 precision optical bench)
@@ -166,6 +166,16 @@
       count: 10,
       radius: 10,
       energyValue: 10
+    }),
+
+    // Phase 7 Polarized Light Ray Visualization
+    RAYS: Object.freeze({
+      horizontalOffsets: Object.freeze([-18, -9, 0, 9, 18]),
+      probeOffsets: Object.freeze([-22, 0, 22]),
+      refractionScale: 24,
+      birefringenceSplitScale: 1.9,
+      probeSplitScale: 1.5,
+      minVisibleIntensity: 0.14
     })
   });
 

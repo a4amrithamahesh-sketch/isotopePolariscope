@@ -27,7 +27,7 @@
       phase: document.getElementById("hudPhase"),
       unit: document.getElementById("hudUnit"),
       tilt: document.getElementById("hudTilt"),
-      trans: document.getElementById("hudTrans"),
+      flux: document.getElementById("hudFlux"),
       aligned: document.getElementById("hudAligned"),
       fps: document.getElementById("hudFps"),
       clock: document.getElementById("hudClock"),
@@ -41,6 +41,7 @@
     const backdropRenderer = new ns.LabBackdropRenderer(config);
     const cyclotronRenderer = new ns.CyclotronLabRenderer(config);
     const animationRenderer = new ns.AnimationRenderer(config);
+    const lightRayRenderer = new ns.LightRayRenderer(config, ns.OpticalPhysics);
     const viticRenderer = new ns.ViticAssemblyRenderer(config, ns.OpticalPhysics);
     const entitiesRenderer = new ns.EntitiesRenderer(config);
 
@@ -77,7 +78,7 @@
           hud.tilt.textContent = (td >= 0 ? "+" : "") + td.toFixed(1) + "°";
         }
         hud.aligned.textContent = aligned + "/" + state.polariscopes.length;
-        hud.trans.textContent = Math.round((state.opticsMetrics.avgTransmission || 0) * 100) + "%";
+        hud.flux.textContent = Math.round((state.lightPath.receiverFlux || 0) * 100) + "%";
 
         if (!state.isPaused && state.allObjectivesComplete) {
           hud.status.textContent = "ALL OBJECTIVES COMPLETE — [R] RESET";
@@ -96,7 +97,7 @@
         state.mode = paused ? "PAUSED" : "RUNNING";
         hud.status.textContent = paused
           ? "PAUSED — [P/SPACE] RESUME | [.] STEP"
-          : "[1-5/TAB] SELECT • [Q/E] POL • [Z/C] ANA • [T/G] TILT • [SHIFT] FINE";
+          : "[1-5] UNIT • [Q/E] POL • [Z/C] ANA • [T/G] TILT • [L] RAYS";
       }
     });
 
@@ -109,7 +110,7 @@
       },
       onReset: function () {
         state.reset();
-        hud.status.textContent = "[1-5/TAB] SELECT • [Q/E] POL • [Z/C] ANA • [T/G] TILT • [SHIFT] FINE";
+        hud.status.textContent = "[1-5] UNIT • [Q/E] POL • [Z/C] ANA • [T/G] TILT • [L] RAYS";
       }
     });
 
@@ -126,6 +127,10 @@
 
     renderSystem.registerLayer("animations", 20, function (ctx, st, alpha) {
       animationRenderer.render(ctx, st, alpha);
+    }, { worldSpace: true });
+
+    renderSystem.registerLayer("lightRays", 24, function (ctx, st) {
+      lightRayRenderer.render(ctx, st);
     }, { worldSpace: true });
 
     renderSystem.registerLayer("viticAssembly", 26, function (ctx, st, alpha) {
@@ -158,6 +163,8 @@
       backdropRenderer,
       cyclotronRenderer,
       animationRenderer,
+      lightRayRenderer,
+      viticRenderer,
       entitiesRenderer,
       loop,
       hud
