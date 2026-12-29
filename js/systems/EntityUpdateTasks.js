@@ -220,6 +220,14 @@
       }
     }, 36);
 
+    // 37 — Transparent glass bridge stress detection & fault line evaluation
+    updateSystem.register("bridgeStressDetection", function (dt, state, config) {
+      const bs = root.G12288.BridgeStressSystem;
+      if (bs) {
+        bs.updateBridgeStressDetection(state, config);
+      }
+    }, 37);
+
     // 38 — Polarized light ray propagation, Snell refraction & birefringence split
     updateSystem.register("rayOptics", function (dt, state, config) {
       if (root.G12288.RayOptics) {

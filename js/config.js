@@ -7,7 +7,7 @@
     GENRE: "SIMULATION",
     DIFFICULTY: "HARD",
     CORE_MECHANIC: "HALF-LIFE POLARISCOPE",
-    CURRENT_PHASE: 8,
+    CURRENT_PHASE: 9,
     TOTAL_PHASES: 20,
 
     // Logical simulation coordinate space (16:9 precision optical bench)
@@ -176,6 +176,15 @@
       birefringenceSplitScale: 1.9,
       probeSplitScale: 1.5,
       minVisibleIntensity: 0.14
+    }),
+
+    // Phase 9 Glass Bridge Stress Detection
+    STRESS_DETECTION: Object.freeze({
+      maxStressMPa: 120,
+      nominalStressByBay: Object.freeze([0.52, 0.78, 0.44, 0.94, 0.66]),
+      faultRevealThreshold: 0.56,
+      elevatedThreshold: 0.62,
+      criticalThreshold: 0.85
     })
   });
 

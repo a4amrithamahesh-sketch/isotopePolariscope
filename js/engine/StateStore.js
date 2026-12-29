@@ -92,6 +92,7 @@
         lightRays: true,
         vectorOptics: true,
         dynamicStressPatterns: true,
+        bridgeStressDetection: true,
         isotopeDecay: false,
         audioEngine: false
       };
@@ -109,6 +110,14 @@
         probeRays: [],
         receiverFlux: 0.5,
         birefringenceSplitAvg: 0
+      };
+
+      this.stressDetection = {
+        bays: [],
+        coveragePct: 0,
+        detectedFaults: 0,
+        totalFaults: 5,
+        criticalBayIndex: 0
       };
     }
 

@@ -26,7 +26,7 @@
     const hud = {
       phase: document.getElementById("hudPhase"),
       unit: document.getElementById("hudUnit"),
-      jones: document.getElementById("hudJones"),
+      stress: document.getElementById("hudStress"),
       flux: document.getElementById("hudFlux"),
       aligned: document.getElementById("hudAligned"),
       fps: document.getElementById("hudFps"),
@@ -43,6 +43,7 @@
     const animationRenderer = new ns.AnimationRenderer(config);
     const lightRayRenderer = new ns.LightRayRenderer(config, ns.OpticalPhysics);
     const stressPatternRenderer = new ns.StressPatternRenderer(config, ns.VectorOptics);
+    const bridgeStressRenderer = new ns.BridgeStressRenderer(config, ns.OpticalPhysics);
     const viticRenderer = new ns.ViticAssemblyRenderer(config, ns.OpticalPhysics);
     const entitiesRenderer = new ns.EntitiesRenderer(config);
 
@@ -75,9 +76,8 @@
         const activeUnit = state.polariscopes[state.player.activeUnitId];
         if (activeUnit) {
           hud.unit.textContent = activeUnit.code;
-          const jPct = activeUnit.vectorOptics ? Math.round(activeUnit.vectorOptics.jonesIntensity * 100) : 0;
-          hud.jones.textContent = jPct + "%";
         }
+        hud.stress.textContent = (state.stressDetection.coveragePct || 0) + "%";
         hud.aligned.textContent = aligned + "/" + state.polariscopes.length;
         hud.flux.textContent = Math.round((state.lightPath.receiverFlux || 0) * 100) + "%";
 
@@ -142,6 +142,10 @@
       stressPatternRenderer.render(ctx, st);
     }, { worldSpace: true });
 
+    renderSystem.registerLayer("bridgeStress", 25.5, function (ctx, st) {
+      bridgeStressRenderer.render(ctx, st);
+    }, { worldSpace: true });
+
     renderSystem.registerLayer("viticAssembly", 26, function (ctx, st, alpha) {
       viticRenderer.render(ctx, st, alpha);
     }, { worldSpace: true });
@@ -174,6 +178,7 @@
       animationRenderer,
       lightRayRenderer,
       stressPatternRenderer,
+      bridgeStressRenderer,
       viticRenderer,
       entitiesRenderer,
       loop,
