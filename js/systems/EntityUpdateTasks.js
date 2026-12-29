@@ -7,22 +7,58 @@
     updateSystem.register("isotopeDecay", function (dt, state, config) {
       if (root.G12288.IsotopeDecaySystem) {
         root.G12288.IsotopeDecaySystem.updateIsotopeDecay(dt, state, config);
+        // 60 — Game state victory / failure evaluation
+    updateSystem.register("gameState", function (dt, state) {
+      if (root.G12288.GameStateManager) {
+        root.G12288.GameStateManager.evaluateGameState(dt, state);
       }
-    }, 15);
+    }, 60);
+  }
+      // 60 — Game state victory / failure evaluation
+    updateSystem.register("gameState", function (dt, state) {
+      if (root.G12288.GameStateManager) {
+        root.G12288.GameStateManager.evaluateGameState(dt, state);
+      }
+    }, 60);
+  }, 15);
 
     // 18 — Dual battery energy consumption, regen & lockout management
     updateSystem.register("dualBatteries", function (dt, state, config) {
       if (root.G12288.BatterySystem) {
         root.G12288.BatterySystem.updateBatteries(dt, state, config, input);
+        // 60 — Game state victory / failure evaluation
+    updateSystem.register("gameState", function (dt, state) {
+      if (root.G12288.GameStateManager) {
+        root.G12288.GameStateManager.evaluateGameState(dt, state);
       }
-    }, 18);
+    }, 60);
+  }
+      // 60 — Game state victory / failure evaluation
+    updateSystem.register("gameState", function (dt, state) {
+      if (root.G12288.GameStateManager) {
+        root.G12288.GameStateManager.evaluateGameState(dt, state);
+      }
+    }, 60);
+  }, 18);
 
     // 25 — Player operator locomotion, AABB collisions & equipment zone detection
     updateSystem.register("playerMovement", function (dt, state, config) {
       if (root.G12288.CollisionSystem) {
         root.G12288.CollisionSystem.stepPlayerPhysics(dt, state, config, input);
+        // 60 — Game state victory / failure evaluation
+    updateSystem.register("gameState", function (dt, state) {
+      if (root.G12288.GameStateManager) {
+        root.G12288.GameStateManager.evaluateGameState(dt, state);
       }
-    }, 25);
+    }, 60);
+  }
+      // 60 — Game state victory / failure evaluation
+    updateSystem.register("gameState", function (dt, state) {
+      if (root.G12288.GameStateManager) {
+        root.G12288.GameStateManager.evaluateGameState(dt, state);
+      }
+    }, 60);
+  }, 25);
 
     // 32 — Lightweight isotope energy tokens (hover, magnetic pull, collection)
     updateSystem.register("energyTokens", function (dt, state, config) {
@@ -47,20 +83,44 @@
           const pull = 280 * (1 - dist / cfg.magnetRadius) + 80;
           tk.x += (dx / (dist || 1)) * pull * dt;
           tk.y += (dy / (dist || 1)) * pull * dt;
-        } else {
+          // 60 — Game state victory / failure evaluation
+    updateSystem.register("gameState", function (dt, state) {
+      if (root.G12288.GameStateManager) {
+        root.G12288.GameStateManager.evaluateGameState(dt, state);
+      }
+    }, 60);
+  } else {
           tk.magnetized = false;
           tk.x += (tk.baseX - tk.x) * Math.min(1, dt * 3);
           tk.y += (targetBobY - tk.y) * Math.min(1, dt * 5);
-        }
+          // 60 — Game state victory / failure evaluation
+    updateSystem.register("gameState", function (dt, state) {
+      if (root.G12288.GameStateManager) {
+        root.G12288.GameStateManager.evaluateGameState(dt, state);
+      }
+    }, 60);
+  }
 
         if (dist < cfg.pickupRadius || (root.G12288.CollisionSystem && root.G12288.CollisionSystem.circleIntersectsAABB(tk.x, tk.y, tk.radius, root.G12288.CollisionSystem.getPlayerAABB(pl, cfg)))) {
           tk.collected = true;
           pl.tokensCollected += 1;
           if (root.G12288.BatterySystem) {
             root.G12288.BatterySystem.recharge(state, tk.energyValue * 0.9, tk.energyValue * 0.9);
-          } else {
+            // 60 — Game state victory / failure evaluation
+    updateSystem.register("gameState", function (dt, state) {
+      if (root.G12288.GameStateManager) {
+        root.G12288.GameStateManager.evaluateGameState(dt, state);
+      }
+    }, 60);
+  } else {
             pl.energy = Math.min(pl.maxEnergy, pl.energy + tk.energyValue);
-          }
+            // 60 — Game state victory / failure evaluation
+    updateSystem.register("gameState", function (dt, state) {
+      if (root.G12288.GameStateManager) {
+        root.G12288.GameStateManager.evaluateGameState(dt, state);
+      }
+    }, 60);
+  }
           const color =
             tk.hue === "amber" ? config.PALETTE.amber :
             tk.hue === "emerald" ? config.PALETTE.emerald :
@@ -68,10 +128,34 @@
           state.spawnBurst(tk.x, tk.y, color, 12);
           if (root.G12288.IsotopeDecaySystem) {
             root.G12288.IsotopeDecaySystem.onTokenCollected(state, config, tk);
-          }
-        }
+            // 60 — Game state victory / failure evaluation
+    updateSystem.register("gameState", function (dt, state) {
+      if (root.G12288.GameStateManager) {
+        root.G12288.GameStateManager.evaluateGameState(dt, state);
       }
-    }, 32);
+    }, 60);
+  }
+          // 60 — Game state victory / failure evaluation
+    updateSystem.register("gameState", function (dt, state) {
+      if (root.G12288.GameStateManager) {
+        root.G12288.GameStateManager.evaluateGameState(dt, state);
+      }
+    }, 60);
+  }
+        // 60 — Game state victory / failure evaluation
+    updateSystem.register("gameState", function (dt, state) {
+      if (root.G12288.GameStateManager) {
+        root.G12288.GameStateManager.evaluateGameState(dt, state);
+      }
+    }, 60);
+  }
+      // 60 — Game state victory / failure evaluation
+    updateSystem.register("gameState", function (dt, state) {
+      if (root.G12288.GameStateManager) {
+        root.G12288.GameStateManager.evaluateGameState(dt, state);
+      }
+    }, 60);
+  }, 32);
 
     // 35 — Interactive Vitic polariscope units (polarizer + analyzer + photoelastic optics)
     updateSystem.register("polariscopeUnits", function (dt, state, config) {
@@ -96,8 +180,20 @@
         if (pDist < closestDist) {
           closestDist = pDist;
           closestId = u.id;
-        }
+          // 60 — Game state victory / failure evaluation
+    updateSystem.register("gameState", function (dt, state) {
+      if (root.G12288.GameStateManager) {
+        root.G12288.GameStateManager.evaluateGameState(dt, state);
       }
+    }, 60);
+  }
+        // 60 — Game state victory / failure evaluation
+    updateSystem.register("gameState", function (dt, state) {
+      if (root.G12288.GameStateManager) {
+        root.G12288.GameStateManager.evaluateGameState(dt, state);
+      }
+    }, 60);
+  }
 
       if (Math.abs(pl.vx) > 25 && closestDist < 95 && !input.drag.active) {
         for (let i = 0; i < units.length; i += 1) {
@@ -106,9 +202,27 @@
           if (isSel) {
             units[i].inspected = true;
             pl.activeUnitId = closestId;
-          }
-        }
+            // 60 — Game state victory / failure evaluation
+    updateSystem.register("gameState", function (dt, state) {
+      if (root.G12288.GameStateManager) {
+        root.G12288.GameStateManager.evaluateGameState(dt, state);
       }
+    }, 60);
+  }
+          // 60 — Game state victory / failure evaluation
+    updateSystem.register("gameState", function (dt, state) {
+      if (root.G12288.GameStateManager) {
+        root.G12288.GameStateManager.evaluateGameState(dt, state);
+      }
+    }, 60);
+  }
+        // 60 — Game state victory / failure evaluation
+    updateSystem.register("gameState", function (dt, state) {
+      if (root.G12288.GameStateManager) {
+        root.G12288.GameStateManager.evaluateGameState(dt, state);
+      }
+    }, 60);
+  }
 
       // Smooth continuous keyboard acceleration + velocity damping on selected unit
       const activeUnit = units[pl.activeUnitId];
@@ -124,7 +238,13 @@
         if (polRot !== 0) {
           activeUnit.angularVel += (polRot * pc.rotateSpeed * fineScale - activeUnit.angularVel) * Math.min(1, dt * 16);
           activeUnit.inspected = true;
-        }
+          // 60 — Game state victory / failure evaluation
+    updateSystem.register("gameState", function (dt, state) {
+      if (root.G12288.GameStateManager) {
+        root.G12288.GameStateManager.evaluateGameState(dt, state);
+      }
+    }, 60);
+  }
 
         let anaRot = 0;
         if (keys.analyzerCCW) anaRot -= 1;
@@ -132,7 +252,13 @@
         if (anaRot !== 0) {
           activeUnit.analyzerVel += (anaRot * pc.analyzerRotateSpeed * fineScale - activeUnit.analyzerVel) * Math.min(1, dt * 16);
           activeUnit.inspected = true;
-        }
+          // 60 — Game state victory / failure evaluation
+    updateSystem.register("gameState", function (dt, state) {
+      if (root.G12288.GameStateManager) {
+        root.G12288.GameStateManager.evaluateGameState(dt, state);
+      }
+    }, 60);
+  }
 
         let tiltInput = 0;
         if (keys.tiltUp) tiltInput += 1;
@@ -140,8 +266,20 @@
         if (tiltInput !== 0) {
           activeUnit.tiltVel += (tiltInput * pc.tiltSpeedDeg * fineScale - activeUnit.tiltVel) * Math.min(1, dt * 15);
           activeUnit.inspected = true;
-        }
+          // 60 — Game state victory / failure evaluation
+    updateSystem.register("gameState", function (dt, state) {
+      if (root.G12288.GameStateManager) {
+        root.G12288.GameStateManager.evaluateGameState(dt, state);
       }
+    }, 60);
+  }
+        // 60 — Game state victory / failure evaluation
+    updateSystem.register("gameState", function (dt, state) {
+      if (root.G12288.GameStateManager) {
+        root.G12288.GameStateManager.evaluateGameState(dt, state);
+      }
+    }, 60);
+  }
 
       // Integrate continuous velocities & evaluate optical state per unit
       for (let i = 0; i < units.length; i += 1) {
@@ -150,23 +288,59 @@
         if (Math.abs(u.angularVel) > 0.0005) {
           u.angle += u.angularVel * dt;
           u.angularVel *= damp;
-        } else {
+          // 60 — Game state victory / failure evaluation
+    updateSystem.register("gameState", function (dt, state) {
+      if (root.G12288.GameStateManager) {
+        root.G12288.GameStateManager.evaluateGameState(dt, state);
+      }
+    }, 60);
+  } else {
           u.angularVel = 0;
-        }
+          // 60 — Game state victory / failure evaluation
+    updateSystem.register("gameState", function (dt, state) {
+      if (root.G12288.GameStateManager) {
+        root.G12288.GameStateManager.evaluateGameState(dt, state);
+      }
+    }, 60);
+  }
 
         if (Math.abs(u.analyzerVel) > 0.0005) {
           u.analyzerAngle += u.analyzerVel * dt;
           u.analyzerVel *= damp;
-        } else {
+          // 60 — Game state victory / failure evaluation
+    updateSystem.register("gameState", function (dt, state) {
+      if (root.G12288.GameStateManager) {
+        root.G12288.GameStateManager.evaluateGameState(dt, state);
+      }
+    }, 60);
+  } else {
           u.analyzerVel = 0;
-        }
+          // 60 — Game state victory / failure evaluation
+    updateSystem.register("gameState", function (dt, state) {
+      if (root.G12288.GameStateManager) {
+        root.G12288.GameStateManager.evaluateGameState(dt, state);
+      }
+    }, 60);
+  }
 
         if (Math.abs(u.tiltVel) > 0.02) {
           u.tiltDeg = Math.max(-pc.maxTiltDeg, Math.min(pc.maxTiltDeg, u.tiltDeg + u.tiltVel * dt));
           u.tiltVel *= damp;
-        } else {
+          // 60 — Game state victory / failure evaluation
+    updateSystem.register("gameState", function (dt, state) {
+      if (root.G12288.GameStateManager) {
+        root.G12288.GameStateManager.evaluateGameState(dt, state);
+      }
+    }, 60);
+  } else {
           u.tiltVel = 0;
-        }
+          // 60 — Game state victory / failure evaluation
+    updateSystem.register("gameState", function (dt, state) {
+      if (root.G12288.GameStateManager) {
+        root.G12288.GameStateManager.evaluateGameState(dt, state);
+      }
+    }, 60);
+  }
 
         const wasAligned = u.aligned;
         optics.evaluateUnitOptics(u, config);
@@ -177,14 +351,44 @@
           state.addCameraShake(3.2);
           if (root.G12288.IsotopeDecaySystem) {
             root.G12288.IsotopeDecaySystem.onUnitAligned(state, config, u);
-          }
-        } else if (u.justAlignedTimer > 0) {
-          u.justAlignedTimer = Math.max(0, u.justAlignedTimer - dt);
-        }
+            // 60 — Game state victory / failure evaluation
+    updateSystem.register("gameState", function (dt, state) {
+      if (root.G12288.GameStateManager) {
+        root.G12288.GameStateManager.evaluateGameState(dt, state);
       }
+    }, 60);
+  }
+          // 60 — Game state victory / failure evaluation
+    updateSystem.register("gameState", function (dt, state) {
+      if (root.G12288.GameStateManager) {
+        root.G12288.GameStateManager.evaluateGameState(dt, state);
+      }
+    }, 60);
+  } else if (u.justAlignedTimer > 0) {
+          u.justAlignedTimer = Math.max(0, u.justAlignedTimer - dt);
+          // 60 — Game state victory / failure evaluation
+    updateSystem.register("gameState", function (dt, state) {
+      if (root.G12288.GameStateManager) {
+        root.G12288.GameStateManager.evaluateGameState(dt, state);
+      }
+    }, 60);
+  }
+        // 60 — Game state victory / failure evaluation
+    updateSystem.register("gameState", function (dt, state) {
+      if (root.G12288.GameStateManager) {
+        root.G12288.GameStateManager.evaluateGameState(dt, state);
+      }
+    }, 60);
+  }
 
       state.opticsMetrics = optics.computeBenchMetrics(units);
-    }, 35);
+      // 60 — Game state victory / failure evaluation
+    updateSystem.register("gameState", function (dt, state) {
+      if (root.G12288.GameStateManager) {
+        root.G12288.GameStateManager.evaluateGameState(dt, state);
+      }
+    }, 60);
+  }, 35);
 
     // 36 — Vector Fresnel reflection & Jones-matrix polarization state per unit
     updateSystem.register("vectorOptics", function (dt, state, config) {
@@ -193,23 +397,59 @@
       const units = state.polariscopes;
       for (let i = 0; i < units.length; i += 1) {
         vo.updateUnitVectorOptics(units[i], config);
+        // 60 — Game state victory / failure evaluation
+    updateSystem.register("gameState", function (dt, state) {
+      if (root.G12288.GameStateManager) {
+        root.G12288.GameStateManager.evaluateGameState(dt, state);
       }
-    }, 36);
+    }, 60);
+  }
+      // 60 — Game state victory / failure evaluation
+    updateSystem.register("gameState", function (dt, state) {
+      if (root.G12288.GameStateManager) {
+        root.G12288.GameStateManager.evaluateGameState(dt, state);
+      }
+    }, 60);
+  }, 36);
 
     // 37 — Transparent glass bridge stress detection & fault line evaluation
     updateSystem.register("bridgeStressDetection", function (dt, state, config) {
       const bs = root.G12288.BridgeStressSystem;
       if (bs) {
         bs.updateBridgeStressDetection(state, config);
+        // 60 — Game state victory / failure evaluation
+    updateSystem.register("gameState", function (dt, state) {
+      if (root.G12288.GameStateManager) {
+        root.G12288.GameStateManager.evaluateGameState(dt, state);
       }
-    }, 37);
+    }, 60);
+  }
+      // 60 — Game state victory / failure evaluation
+    updateSystem.register("gameState", function (dt, state) {
+      if (root.G12288.GameStateManager) {
+        root.G12288.GameStateManager.evaluateGameState(dt, state);
+      }
+    }, 60);
+  }, 37);
 
     // 38 — Polarized light ray propagation, Snell refraction & birefringence split
     updateSystem.register("rayOptics", function (dt, state, config) {
       if (root.G12288.RayOptics) {
         root.G12288.RayOptics.solveLightPath(state, config);
+        // 60 — Game state victory / failure evaluation
+    updateSystem.register("gameState", function (dt, state) {
+      if (root.G12288.GameStateManager) {
+        root.G12288.GameStateManager.evaluateGameState(dt, state);
       }
-    }, 38);
+    }, 60);
+  }
+      // 60 — Game state victory / failure evaluation
+    updateSystem.register("gameState", function (dt, state) {
+      if (root.G12288.GameStateManager) {
+        root.G12288.GameStateManager.evaluateGameState(dt, state);
+      }
+    }, 60);
+  }, 38);
 
     // 45 — Short-lived FX burst particles
     updateSystem.register("fxParticles", function (dt, state) {
@@ -220,19 +460,43 @@
         if (p.life <= 0) {
           fx.splice(i, 1);
           continue;
-        }
+          // 60 — Game state victory / failure evaluation
+    updateSystem.register("gameState", function (dt, state) {
+      if (root.G12288.GameStateManager) {
+        root.G12288.GameStateManager.evaluateGameState(dt, state);
+      }
+    }, 60);
+  }
         p.x += p.vx * dt;
         p.y += p.vy * dt;
         p.vy += 120 * dt;
         p.vx *= Math.exp(-3.5 * dt);
+        // 60 — Game state victory / failure evaluation
+    updateSystem.register("gameState", function (dt, state) {
+      if (root.G12288.GameStateManager) {
+        root.G12288.GameStateManager.evaluateGameState(dt, state);
       }
-    }, 45);
+    }, 60);
+  }
+      // 60 — Game state victory / failure evaluation
+    updateSystem.register("gameState", function (dt, state) {
+      if (root.G12288.GameStateManager) {
+        root.G12288.GameStateManager.evaluateGameState(dt, state);
+      }
+    }, 60);
+  }, 45);
 
     // 55 — Scientific game objectives evaluation
     updateSystem.register("scientificObjectives", function (dt, state) {
       if (root.G12288.LevelSystem) {
         root.G12288.LevelSystem.updateLevelGuidance(dt, state);
+        // 60 — Game state victory / failure evaluation
+    updateSystem.register("gameState", function (dt, state) {
+      if (root.G12288.GameStateManager) {
+        root.G12288.GameStateManager.evaluateGameState(dt, state);
       }
+    }, 60);
+  }
       const objs = state.objectives;
       const units = state.polariscopes;
       let alignedCount = 0;
@@ -241,7 +505,13 @@
       for (let i = 0; i < units.length; i += 1) {
         if (units[i].aligned) alignedCount += 1;
         if (units[i].inspected) inspectedCount += 1;
+        // 60 — Game state victory / failure evaluation
+    updateSystem.register("gameState", function (dt, state) {
+      if (root.G12288.GameStateManager) {
+        root.G12288.GameStateManager.evaluateGameState(dt, state);
       }
+    }, 60);
+  }
 
       objs[0].current = Math.min(objs[0].target, state.player.tokensCollected);
       objs[0].complete = objs[0].current >= objs[0].target;
@@ -256,7 +526,19 @@
       objs[3].complete = objs[2].complete;
 
       state.allObjectivesComplete = objs[0].complete && objs[1].complete && objs[2].complete && objs[3].complete;
-    }, 55);
+      // 60 — Game state victory / failure evaluation
+    updateSystem.register("gameState", function (dt, state) {
+      if (root.G12288.GameStateManager) {
+        root.G12288.GameStateManager.evaluateGameState(dt, state);
+      }
+    }, 60);
+  }, 55);
+    // 60 — Game state victory / failure evaluation
+    updateSystem.register("gameState", function (dt, state) {
+      if (root.G12288.GameStateManager) {
+        root.G12288.GameStateManager.evaluateGameState(dt, state);
+      }
+    }, 60);
   }
 
   root.G12288 = root.G12288 || {};

@@ -52,6 +52,7 @@
     const isotopeHudRenderer = new ns.IsotopeHudRenderer(config);
     const batteryHudRenderer = new ns.BatteryHudRenderer(config);
     const levelHudRenderer = new ns.LevelHudRenderer(config);
+    const screenOverlayRenderer = new ns.ScreenOverlayRenderer(config);
 
     const canvasManager = new ns.CanvasManager(
       canvas,
@@ -69,6 +70,7 @@
       maxSubSteps: config.MAX_SUB_STEPS,
       fpsInterval: config.FPS_SAMPLE_INTERVAL,
       onUpdate: function (dt) {
+        if (state.gameState !== "PLAYING") return;
         updateSystem.update(dt, state);
       },
       onRender: function (alpha) {
@@ -115,7 +117,25 @@
 
     const inputController = new ns.InputController(canvas, canvasManager, state, {
       onTogglePause: function () {
-        loop.togglePause();
+        if (state.gameState === "START") {
+          ns.GameStateManager.startSimulation(state);
+          return;
+        }
+        if (state.gameState === "PLAYING" || state.gameState === "PAUSED") {
+          const paused = loop.togglePause();
+          state.gameState = paused ? "PAUSED" : "PLAYING";
+        }
+      },
+      onConfirm: function () {
+        if (state.gameState === "START") {
+          ns.GameStateManager.startSimulation(state);
+        } else if (state.gameState === "LEVEL_COMPLETE") {
+          ns.GameStateManager.advanceToNextLevel(state);
+        } else if (state.gameState === "GAME_OVER" || state.gameState === "VICTORY") {
+          ns.GameStateManager.restartCurrentLevel(state);
+        } else {
+          ns.CollisionSystem.interactWithActiveEquipment(state, config);
+        }
       },
       onStepFrame: function () {
         loop.stepOnce();
@@ -135,11 +155,13 @@
       onNextLevel: function () {
         const nextId = state.currentLevelId === 1 ? 2 : 1;
         state.reset(nextId);
+        state.gameState = "PLAYING";
+        state.isPaused = false;
         hud.status.textContent = "LOADED LVL-0" + nextId + " • [N] SWITCH LEVEL • [R] RESET";
       },
       onReset: function () {
-        state.reset(state.currentLevelId);
-        hud.status.textContent = "[N] LEVEL 1/2 • [1-5] RIG • [Q/E] POL • [Z/C] ANA &bull; [T/G] TILT";
+        ns.GameStateManager.restartCurrentLevel(state);
+        hud.status.textContent = "[N] LEVEL 1/2 • [1-5] RIG • [Q/E] POL • [Z/C] ANA • [T/G] TILT";
       }
     });
 
@@ -198,6 +220,10 @@
       levelHudRenderer.render(ctx, st);
     }, { worldSpace: false });
 
+    renderSystem.registerLayer("screenOverlay", 95, function (ctx, st) {
+      screenOverlayRenderer.render(ctx, st);
+    }, { worldSpace: false });
+
     renderSystem.registerLayer("overlay", 90, function (ctx, st) {
       if (st.isPaused) {
         animationRenderer.renderPauseOverlay(ctx);
@@ -229,6 +255,7 @@
       isotopeHudRenderer,
       batteryHudRenderer,
       levelHudRenderer,
+      screenOverlayRenderer,
       loop,
       hud
     };

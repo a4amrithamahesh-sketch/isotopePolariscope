@@ -17,12 +17,14 @@
       const lvlCfg = lvlSys ? lvlSys.applyLevelToRuntimeConfig(this.config, targetLevel) : null;
       const entities = root.G12288.Entities;
 
-      this.mode = "RUNNING";
+      this.mode = "START";
+      this.gameState = "START";
+      this.failureReason = "";
       this.phase = this.config.CURRENT_PHASE;
       this.elapsedTime = 0;
       this.tickCount = 0;
       this.fps = 0;
-      this.isPaused = false;
+      this.isPaused = true;
       this.timeScale = 1;
 
       this.engine = {

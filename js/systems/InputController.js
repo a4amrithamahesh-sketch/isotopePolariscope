@@ -205,8 +205,11 @@
         if (this.callbacks.onPulseCore) this.callbacks.onPulseCore();
       } else if (k === "h" || k === "H") {
         if (this.callbacks.onShuntPower) this.callbacks.onShuntPower();
-      } else if (k === "i" || k === "I" || k === "Enter") {
+      } else if (k === "i" || k === "I") {
         if (this.callbacks.onInteract) this.callbacks.onInteract();
+      } else if (k === "Enter") {
+        if (this.callbacks.onConfirm) this.callbacks.onConfirm();
+        else if (this.callbacks.onInteract) this.callbacks.onInteract();
       } else if (k === "b" || k === "B") {
         this.state.physics.showColliders = !this.state.physics.showColliders;
       } else if (k === "n" || k === "N") {
