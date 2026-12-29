@@ -26,8 +26,9 @@
     const hud = {
       phase: document.getElementById("hudPhase"),
       iso: document.getElementById("hudIso"),
+      batA: document.getElementById("hudBatA"),
+      batB: document.getElementById("hudBatB"),
       stress: document.getElementById("hudStress"),
-      flux: document.getElementById("hudFlux"),
       aligned: document.getElementById("hudAligned"),
       fps: document.getElementById("hudFps"),
       clock: document.getElementById("hudClock"),
@@ -48,6 +49,7 @@
     const entitiesRenderer = new ns.EntitiesRenderer(config);
     const physicsDebugRenderer = new ns.PhysicsDebugRenderer(config, ns.CollisionSystem);
     const isotopeHudRenderer = new ns.IsotopeHudRenderer(config);
+    const batteryHudRenderer = new ns.BatteryHudRenderer(config);
 
     const canvasManager = new ns.CanvasManager(
       canvas,
@@ -76,9 +78,12 @@
           return acc + (u.aligned ? 1 : 0);
         }, 0);
         hud.iso.textContent = Math.round((state.isotope.activityRatio || 0) * 100) + "%";
+        if (state.batteries) {
+          hud.batA.textContent = Math.round(state.batteries.optics.charge) + "%";
+          hud.batB.textContent = Math.round(state.batteries.core.charge) + "%";
+        }
         hud.stress.textContent = (state.stressDetection.coveragePct || 0) + "%";
         hud.aligned.textContent = aligned + "/" + state.polariscopes.length;
-        hud.flux.textContent = Math.round((state.lightPath.receiverFlux || 0) * 100) + "%";
 
         if (!state.isPaused && state.allObjectivesComplete) {
           hud.status.textContent = "ALL OBJECTIVES COMPLETE — [R] RESET";
@@ -111,12 +116,15 @@
       onPulseCore: function () {
         ns.IsotopeDecaySystem.triggerCorePulse(state, config);
       },
+      onShuntPower: function () {
+        ns.BatterySystem.shuntBetweenBuses(state, config);
+      },
       onInteract: function () {
         ns.CollisionSystem.interactWithActiveEquipment(state, config);
       },
       onReset: function () {
         state.reset();
-        hud.status.textContent = "[A/D/W] MOVE • [I] EQUIP • [B] BOUNDS • [F] PULSE";
+        hud.status.textContent = "[A/D/W] MOVE • [I] EQUIP • [H] SHUNT BUS • [F] PULSE";
       }
     });
 
@@ -167,6 +175,10 @@
       isotopeHudRenderer.render(ctx, st);
     }, { worldSpace: false });
 
+    renderSystem.registerLayer("batteryHud", 83, function (ctx, st) {
+      batteryHudRenderer.render(ctx, st);
+    }, { worldSpace: false });
+
     renderSystem.registerLayer("overlay", 90, function (ctx, st) {
       if (st.isPaused) {
         animationRenderer.renderPauseOverlay(ctx);
@@ -196,6 +208,7 @@
       entitiesRenderer,
       physicsDebugRenderer,
       isotopeHudRenderer,
+      batteryHudRenderer,
       loop,
       hud
     };

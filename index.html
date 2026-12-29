@@ -8,13 +8,13 @@
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
-  <div id="app" class="lab-shell" data-phase="11">
+  <div id="app" class="lab-shell" data-phase="12">
     <header class="lab-header" aria-label="System header">
       <div class="brand-cluster">
         <span class="status-beacon" id="statusBeacon" aria-hidden="true"></span>
         <div class="brand-text">
           <h1 class="system-title">G12288 <span>ISOTOPE POLARISCOPE</span></h1>
-          <p class="system-subtitle">CYCLOTRON OPTICAL BENCH &bull; PHASE <span id="hudPhase">11</span>/20</p>
+          <p class="system-subtitle">CYCLOTRON OPTICAL BENCH &bull; PHASE <span id="hudPhase">12</span>/20</p>
         </div>
       </div>
 
@@ -24,12 +24,16 @@
           <span class="telemetry-value" id="hudIso">100%</span>
         </div>
         <div class="telemetry-cell">
-          <span class="telemetry-label">STRESS</span>
-          <span class="telemetry-value" id="hudStress">0%</span>
+          <span class="telemetry-label">BUS-A</span>
+          <span class="telemetry-value" id="hudBatA">86%</span>
         </div>
         <div class="telemetry-cell">
-          <span class="telemetry-label">FLUX</span>
-          <span class="telemetry-value" id="hudFlux">0%</span>
+          <span class="telemetry-label">BUS-B</span>
+          <span class="telemetry-value" id="hudBatB">74%</span>
+        </div>
+        <div class="telemetry-cell">
+          <span class="telemetry-label">STRESS</span>
+          <span class="telemetry-value" id="hudStress">0%</span>
         </div>
         <div class="telemetry-cell">
           <span class="telemetry-label">ALIGNED</span>
@@ -58,7 +62,7 @@
       <span class="footer-item">CORE: <strong>HALF-LIFE POLARISCOPE</strong></span>
       <span class="footer-item">DIFFICULTY: <strong>HARD</strong></span>
       <span class="footer-item">BENCH CLOCK: <strong id="hudClock">00:00.00</strong></span>
-      <span class="footer-item footer-status" id="hudStatus">[A/D/W] MOVE &bull; [I] EQUIP &bull; [B] BOUNDS &bull; [F] PULSE</span>
+      <span class="footer-item footer-status" id="hudStatus">[A/D/W] MOVE &bull; [I] EQUIP &bull; [H] SHUNT BUS &bull; [F] PULSE</span>
     </footer>
   </div>
 
@@ -70,6 +74,7 @@
   <script src="js/physics/BridgeStressSystem.js"></script>
   <script src="js/physics/RayOptics.js"></script>
   <script src="js/physics/CollisionSystem.js"></script>
+  <script src="js/physics/BatterySystem.js"></script>
   <script src="js/entities/Entities.js"></script>
   <script src="js/engine/StateStore.js"></script>
   <script src="js/engine/CanvasManager.js"></script>
@@ -87,6 +92,7 @@
   <script src="js/render/EntitiesRenderer.js"></script>
   <script src="js/render/PhysicsDebugRenderer.js"></script>
   <script src="js/render/IsotopeHudRenderer.js"></script>
+  <script src="js/render/BatteryHudRenderer.js"></script>
   <script src="js/engine/GameLoop.js"></script>
   <script src="js/main.js"></script>
 </body>

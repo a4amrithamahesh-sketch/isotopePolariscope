@@ -183,6 +183,8 @@
         this._cycleRayMode();
       } else if (k === "f" || k === "F") {
         if (this.callbacks.onPulseCore) this.callbacks.onPulseCore();
+      } else if (k === "h" || k === "H") {
+        if (this.callbacks.onShuntPower) this.callbacks.onShuntPower();
       } else if (k === "i" || k === "I" || k === "Enter") {
         if (this.callbacks.onInteract) this.callbacks.onInteract();
       } else if (k === "b" || k === "B") {

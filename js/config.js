@@ -7,7 +7,7 @@
     GENRE: "SIMULATION",
     DIFFICULTY: "HARD",
     CORE_MECHANIC: "HALF-LIFE POLARISCOPE",
-    CURRENT_PHASE: 11,
+    CURRENT_PHASE: 12,
     TOTAL_PHASES: 20,
 
     // Logical simulation coordinate space (16:9 precision optical bench)
@@ -197,6 +197,27 @@
       pulseBoostRatio: 0.14,
       lockDecayReduction: 0.11,
       driftRateRadPerSec: 0.022
+    }),
+
+    // Phase 12 Dual Battery Energy Management
+    BATTERIES: Object.freeze({
+      initialOptics: 86,
+      initialCore: 74,
+      lowThreshold: 25,
+      criticalThreshold: 12,
+      recoveryThreshold: 14,
+      filterMotorDrainPerSec: 4.8,
+      qwpDrainPerSec: 1.6,
+      rayBaseDrainPerSec: 0.65,
+      opticsIdleRegenPerSec: 2.3,
+      moveDrainPerSec: 2.4,
+      hopDrainPerSec: 6.5,
+      coreIdleRegenPerSec: 3.1,
+      coreMovingRegenPerSec: 0.6,
+      chargerPadRegenPerSec: 12.5,
+      shuntAmount: 20,
+      shuntLossRatio: 0.12,
+      shuntCooldownSec: 3.5
     })
   });
 

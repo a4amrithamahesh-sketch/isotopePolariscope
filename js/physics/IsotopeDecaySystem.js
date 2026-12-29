@@ -19,12 +19,16 @@
   function triggerCorePulse(state, config) {
     const iso = state.isotope;
     const cfg = config.ISOTOPE;
-    if (state.player.energy < cfg.pulseCostEnergy) {
-      pushFeedback(state, "INSUFFICIENT SUIT ENERGY (" + Math.round(state.player.energy) + "/" + cfg.pulseCostEnergy + ")", config.PALETTE.danger, 1.8);
+    if (state.player.energy < cfg.pulseCostEnergy || (state.batteries && state.batteries.core.lockedOut)) {
+      pushFeedback(state, "INSUFFICIENT SUIT/CORE BUS (" + Math.round(state.player.energy) + "/" + cfg.pulseCostEnergy + ")", config.PALETTE.danger, 1.8);
       return false;
     }
 
-    state.player.energy -= cfg.pulseCostEnergy;
+    if (state.batteries && root.G12288.BatterySystem) {
+      root.G12288.BatterySystem.consumeCore(state, cfg.pulseCostEnergy);
+    } else {
+      state.player.energy -= cfg.pulseCostEnergy;
+    }
     iso.activityRatio = Math.min(1, iso.activityRatio + cfg.pulseBoostRatio);
     iso.pulseWaveRadius = 24;
     iso.pulseWaveAlpha = 0.9;

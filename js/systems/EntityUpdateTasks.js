@@ -10,6 +10,13 @@
       }
     }, 15);
 
+    // 18 — Dual battery energy consumption, regen & lockout management
+    updateSystem.register("dualBatteries", function (dt, state, config) {
+      if (root.G12288.BatterySystem) {
+        root.G12288.BatterySystem.updateBatteries(dt, state, config, input);
+      }
+    }, 18);
+
     // 25 — Player operator locomotion, AABB collisions & equipment zone detection
     updateSystem.register("playerMovement", function (dt, state, config) {
       if (root.G12288.CollisionSystem) {
@@ -49,7 +56,11 @@
         if (dist < cfg.pickupRadius || (root.G12288.CollisionSystem && root.G12288.CollisionSystem.circleIntersectsAABB(tk.x, tk.y, tk.radius, root.G12288.CollisionSystem.getPlayerAABB(pl, cfg)))) {
           tk.collected = true;
           pl.tokensCollected += 1;
-          pl.energy = Math.min(pl.maxEnergy, pl.energy + tk.energyValue);
+          if (root.G12288.BatterySystem) {
+            root.G12288.BatterySystem.recharge(state, tk.energyValue * 0.9, tk.energyValue * 0.9);
+          } else {
+            pl.energy = Math.min(pl.maxEnergy, pl.energy + tk.energyValue);
+          }
           const color =
             tk.hue === "amber" ? config.PALETTE.amber :
             tk.hue === "emerald" ? config.PALETTE.emerald :
@@ -101,7 +112,9 @@
 
       // Smooth continuous keyboard acceleration + velocity damping on selected unit
       const activeUnit = units[pl.activeUnitId];
-      const fineScale = keys.fine ? pc.fineMultiplier : 1;
+      const optBat = state.batteries ? state.batteries.optics : null;
+      const motorScale = !optBat ? 1 : optBat.lockedOut ? 0 : optBat.charge < config.BATTERIES.lowThreshold ? 0.58 : 1;
+      const fineScale = (keys.fine ? pc.fineMultiplier : 1) * motorScale;
       const damp = Math.exp(-pc.rotationDamping * dt);
 
       if (activeUnit) {

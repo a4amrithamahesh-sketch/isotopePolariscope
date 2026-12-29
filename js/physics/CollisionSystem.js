@@ -273,10 +273,19 @@
     zone.cooldown = zone.maxCooldown;
 
     if (zone.id === "hv-collimator") {
-      state.player.energy = Math.min(state.player.maxEnergy, state.player.energy + 35);
+      if (root.G12288.BatterySystem) {
+        root.G12288.BatterySystem.recharge(state, 32, 35);
+      } else {
+        state.player.energy = Math.min(state.player.maxEnergy, state.player.energy + 35);
+      }
       state.spawnBurst(zone.x + zone.w * 0.5, zone.y + 45, config.PALETTE.cyan, 16);
-      if (isoSys) isoSys.pushFeedback(state, "HV-SRC: +35% SUIT CHARGE", config.PALETTE.cyan, 2.0);
+      if (isoSys) isoSys.pushFeedback(state, "HV-SRC: +32% OPTICS / +35% SUIT", config.PALETTE.cyan, 2.0);
     } else if (zone.id === "tx-emitter") {
+      if (root.G12288.BatterySystem && !root.G12288.BatterySystem.consumeOptics(state, 10)) {
+        zone.cooldown = 0;
+        if (isoSys) isoSys.pushFeedback(state, "OPTICS BUS TOO LOW FOR TX BOOST", config.PALETTE.danger, 1.8);
+        return false;
+      }
       state.physics.emitterFocusTimer = 10;
       state.isotope.activityRatio = Math.min(1, state.isotope.activityRatio + 0.06);
       state.spawnBurst(zone.x + zone.w, config.BRIDGE.deckY + 34, config.PALETTE.emerald, 14);

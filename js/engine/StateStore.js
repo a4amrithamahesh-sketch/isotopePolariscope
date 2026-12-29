@@ -95,6 +95,7 @@
         bridgeStressDetection: true,
         isotopeDecay: true,
         collisionPhysics: true,
+        dualBatteries: true,
         audioEngine: false
       };
 
@@ -136,6 +137,12 @@
         pulseWaveRadius: 0,
         pulseWaveAlpha: 0
       };
+
+      const bs = root.G12288.BatterySystem;
+      this.batteries = bs ? bs.createBatteryState(this.config) : null;
+      if (this.batteries) {
+        this.player.energy = this.batteries.core.charge;
+      }
 
       this.notifications = [];
 
