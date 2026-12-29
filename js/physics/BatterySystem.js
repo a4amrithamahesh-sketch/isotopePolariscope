@@ -126,12 +126,14 @@
       if (state.polariscopes[i].quarterWaveActive) qwpCount += 1;
     }
 
-    let optDrain = qwpCount * cfg.qwpDrainPerSec + (state.lightPath.visMode === "FULL" ? cfg.rayBaseDrainPerSec : 0.25);
+    const drainScale = (state.level && state.level.batteryDrainScale) ? state.level.batteryDrainScale : 1;
+
+    let optDrain = (qwpCount * cfg.qwpDrainPerSec + (state.lightPath.visMode === "FULL" ? cfg.rayBaseDrainPerSec : 0.25)) * drainScale;
     if (rotatingActive) {
-      optDrain += cfg.filterMotorDrainPerSec;
+      optDrain += cfg.filterMotorDrainPerSec * drainScale;
     }
     if (state.physics && state.physics.emitterFocusTimer > 0) {
-      optDrain += 2.2;
+      optDrain += 2.2 * drainScale;
     }
 
     const atCharger = state.physics && state.physics.activeEquipmentId === "hv-collimator";
@@ -141,9 +143,9 @@
 
     // --- Suit / Core Bus (Cell-B) Load & Regeneration ---
     const moving = Math.abs(state.player.vx) > 20 || !state.player.grounded;
-    let corDrain = moving ? cfg.moveDrainPerSec : 0;
+    let corDrain = moving ? cfg.moveDrainPerSec * drainScale : 0;
     if (!state.player.grounded) {
-      corDrain += cfg.hopDrainPerSec;
+      corDrain += cfg.hopDrainPerSec * drainScale;
     }
     const corRegen = (moving ? cfg.coreMovingRegenPerSec : cfg.coreIdleRegenPerSec) + (atCharger ? cfg.chargerPadRegenPerSec : 0);
 

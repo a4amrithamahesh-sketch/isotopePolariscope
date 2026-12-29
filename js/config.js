@@ -7,7 +7,7 @@
     GENRE: "SIMULATION",
     DIFFICULTY: "HARD",
     CORE_MECHANIC: "HALF-LIFE POLARISCOPE",
-    CURRENT_PHASE: 14,
+    CURRENT_PHASE: 15,
     TOTAL_PHASES: 20,
 
     // Logical simulation coordinate space (16:9 precision optical bench)
@@ -104,17 +104,17 @@
       ambientParticleCount: 44
     }),
 
-    // Transparent Glass Bridge Structural Layout (Level 1 single-bay calm span)
-    BRIDGE: Object.freeze({
+    // Transparent Glass Bridge Structural Layout (mutable per level)
+    BRIDGE: {
       startX: 460,
       endX: 820,
       deckY: 378,
       deckHeight: 68,
       thickness: 14,
       bayCount: 1,
-      pillarOffsets: Object.freeze([0, 1]),
+      pillarOffsets: [0, 1],
       abutmentWidth: 66
-    }),
+    },
 
     // Phase 4 Player Operator
     PLAYER: Object.freeze({
@@ -139,8 +139,8 @@
       interactRadius: 175
     }),
 
-    // Interactive Polariscope Units (Level 1 single rig)
-    POLARISCOPES: Object.freeze({
+    // Interactive Polariscope Units (mutable per level)
+    POLARISCOPES: {
       unitYOffset: 34,
       radius: 34,
       rotateSpeed: 1.85,
@@ -152,22 +152,22 @@
       rotationDamping: 12,
       glassRefractiveIndex: 1.52,
       alignmentToleranceDeg: 8.5,
-      targetAnglesDeg: Object.freeze([35]),
-      initialAnglesDeg: Object.freeze([112]),
-      analyzerOffsetsDeg: Object.freeze([90]),
-      targetTiltsDeg: Object.freeze([0]),
-      initialTiltsDeg: Object.freeze([0]),
-      specimens: Object.freeze([
-        Object.freeze({ type: "notched-beam", label: "NOTCHED BEAM", retardation: 2.2, thicknessMm: 12 })
-      ])
-    }),
+      targetAnglesDeg: [35],
+      initialAnglesDeg: [112],
+      analyzerOffsetsDeg: [90],
+      targetTiltsDeg: [0],
+      initialTiltsDeg: [0],
+      specimens: [
+        { type: "notched-beam", label: "NOTCHED BEAM", retardation: 2.2, thicknessMm: 12 }
+      ]
+    },
 
     // Lightweight Floating Energy Tokens
-    TOKENS: Object.freeze({
+    TOKENS: {
       count: 4,
       radius: 10,
       energyValue: 10
-    }),
+    },
 
     // Phase 7 Polarized Light Ray Visualization
     RAYS: Object.freeze({
@@ -189,7 +189,7 @@
     }),
 
     // Phase 10 Isotope Half-Life Simulation
-    ISOTOPE: Object.freeze({
+    ISOTOPE: {
       halfLifeSec: 90,
       initialActivityMBq: 1228.8,
       minActivityFloor: 0.08,
@@ -198,10 +198,10 @@
       pulseBoostRatio: 0.14,
       lockDecayReduction: 0.11,
       driftRateRadPerSec: 0.022
-    }),
+    },
 
     // Phase 12 Dual Battery Energy Management
-    BATTERIES: Object.freeze({
+    BATTERIES: {
       initialOptics: 86,
       initialCore: 74,
       lowThreshold: 25,
@@ -219,7 +219,7 @@
       shuntAmount: 20,
       shuntLossRatio: 0.12,
       shuntCooldownSec: 3.5
-    })
+    }
   });
 
   root.G12288 = root.G12288 || {};

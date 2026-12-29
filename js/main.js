@@ -126,9 +126,14 @@
       onInteract: function () {
         ns.CollisionSystem.interactWithActiveEquipment(state, config);
       },
+      onNextLevel: function () {
+        const nextId = state.currentLevelId === 1 ? 2 : 1;
+        state.reset(nextId);
+        hud.status.textContent = "LOADED LVL-0" + nextId + " • [N] SWITCH LEVEL • [R] RESET";
+      },
       onReset: function () {
-        state.reset();
-        hud.status.textContent = "[A/D] MOVE • [K / 2×A/D] DASH • [H] SHUNT • [F] PULSE";
+        state.reset(state.currentLevelId);
+        hud.status.textContent = "[N] LEVEL 1/2 • [1-5] RIG • [Q/E] POL • [Z/C] ANA &bull; [T/G] TILT";
       }
     });
 

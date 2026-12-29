@@ -209,6 +209,8 @@
         if (this.callbacks.onInteract) this.callbacks.onInteract();
       } else if (k === "b" || k === "B") {
         this.state.physics.showColliders = !this.state.physics.showColliders;
+      } else if (k === "n" || k === "N") {
+        if (this.callbacks.onNextLevel) this.callbacks.onNextLevel();
       } else if (event.code === "Space" || k === "p" || k === "P") {
         event.preventDefault();
         if (this.callbacks.onTogglePause) this.callbacks.onTogglePause();

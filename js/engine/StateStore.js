@@ -5,10 +5,16 @@
   class StateStore {
     constructor(config) {
       this.config = config;
-      this.reset();
+      this.currentLevelId = 1;
+      this.reset(1);
     }
 
-    reset() {
+    reset(levelId) {
+      const targetLevel = typeof levelId === "number" ? levelId : (this.currentLevelId || 1);
+      this.currentLevelId = targetLevel;
+
+      const lvlSys = root.G12288.LevelSystem;
+      const lvlCfg = lvlSys ? lvlSys.applyLevelToRuntimeConfig(this.config, targetLevel) : null;
       const entities = root.G12288.Entities;
 
       this.mode = "RUNNING";
@@ -144,14 +150,13 @@
         this.player.energy = this.batteries.core.charge;
       }
 
-      const lvlSys = root.G12288.LevelSystem;
-      const lvlCfg = lvlSys ? lvlSys.getLevelConfig(1) : null;
       this.level = lvlCfg ? {
         id: lvlCfg.id,
         code: lvlCfg.code,
         name: lvlCfg.name,
         calmMode: lvlCfg.calmMode,
         decayEnabled: lvlCfg.decayEnabled,
+        batteryDrainScale: lvlCfg.batteryDrainScale || 1,
         instructions: lvlCfg.instructions,
         initialAngleRad: this.polariscopes[0] ? this.polariscopes[0].angle : 0,
         steps: { moved: false, rotated: false, aligned: false },

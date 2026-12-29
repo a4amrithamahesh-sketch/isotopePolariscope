@@ -66,7 +66,16 @@
         ctx.textAlign = "right";
         ctx.font = '700 9px "Cascadia Mono", Consolas, monospace';
         ctx.fillStyle = p.emerald;
-        ctx.fillText("STRESS REVEALED • [R] REPLAY", x + cardW - 12, y + 17);
+        ctx.fillText(
+          lvl.id === 1 ? "COMPLETE • [N] LEVEL 2" : "ARRAY STABILIZED • [R] REPLAY",
+          x + cardW - 12,
+          y + 17
+        );
+      } else {
+        ctx.textAlign = "right";
+        ctx.font = '600 8.5px "Cascadia Mono", Consolas, monospace';
+        ctx.fillStyle = p.textMuted;
+        ctx.fillText("[N] SWITCH LVL", x + cardW - 12, y + 17);
       }
 
       ctx.restore();
