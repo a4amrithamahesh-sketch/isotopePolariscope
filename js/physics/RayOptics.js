@@ -40,7 +40,9 @@
 
       let curX = b.startX;
       let curY = baseY;
-      let intensity = 0.92;
+      const focusBoost = (state.physics && state.physics.emitterFocusTimer > 0) ? 1.24 : 1.0;
+      const isoFactor = state.isotope ? (0.48 + 0.52 * state.isotope.activityRatio) : 1.0;
+      let intensity = Math.min(1, 0.92 * isoFactor * focusBoost);
       let polAngle = 0; // Starts unpolarized / reference horizontal
 
       for (let i = 0; i < units.length; i += 1) {

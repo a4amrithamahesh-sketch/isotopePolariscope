@@ -46,6 +46,7 @@
     const bridgeStressRenderer = new ns.BridgeStressRenderer(config, ns.OpticalPhysics);
     const viticRenderer = new ns.ViticAssemblyRenderer(config, ns.OpticalPhysics);
     const entitiesRenderer = new ns.EntitiesRenderer(config);
+    const physicsDebugRenderer = new ns.PhysicsDebugRenderer(config, ns.CollisionSystem);
     const isotopeHudRenderer = new ns.IsotopeHudRenderer(config);
 
     const canvasManager = new ns.CanvasManager(
@@ -110,9 +111,12 @@
       onPulseCore: function () {
         ns.IsotopeDecaySystem.triggerCorePulse(state, config);
       },
+      onInteract: function () {
+        ns.CollisionSystem.interactWithActiveEquipment(state, config);
+      },
       onReset: function () {
         state.reset();
-        hud.status.textContent = "[1-5] UNIT • [Q/E] POL • [Z/C] ANA • [T/G] TILT • [F] PULSE";
+        hud.status.textContent = "[A/D/W] MOVE • [I] EQUIP • [B] BOUNDS • [F] PULSE";
       }
     });
 
@@ -155,6 +159,10 @@
       entitiesRenderer.render(ctx, st, alpha);
     }, { worldSpace: true });
 
+    renderSystem.registerLayer("physicsOverlay", 32, function (ctx, st) {
+      physicsDebugRenderer.render(ctx, st);
+    }, { worldSpace: true });
+
     renderSystem.registerLayer("isotopeHud", 82, function (ctx, st) {
       isotopeHudRenderer.render(ctx, st);
     }, { worldSpace: false });
@@ -186,6 +194,7 @@
       bridgeStressRenderer,
       viticRenderer,
       entitiesRenderer,
+      physicsDebugRenderer,
       isotopeHudRenderer,
       loop,
       hud

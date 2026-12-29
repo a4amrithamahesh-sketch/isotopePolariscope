@@ -8,13 +8,13 @@
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
-  <div id="app" class="lab-shell" data-phase="10">
+  <div id="app" class="lab-shell" data-phase="11">
     <header class="lab-header" aria-label="System header">
       <div class="brand-cluster">
         <span class="status-beacon" id="statusBeacon" aria-hidden="true"></span>
         <div class="brand-text">
           <h1 class="system-title">G12288 <span>ISOTOPE POLARISCOPE</span></h1>
-          <p class="system-subtitle">CYCLOTRON OPTICAL BENCH &bull; PHASE <span id="hudPhase">10</span>/20</p>
+          <p class="system-subtitle">CYCLOTRON OPTICAL BENCH &bull; PHASE <span id="hudPhase">11</span>/20</p>
         </div>
       </div>
 
@@ -58,7 +58,7 @@
       <span class="footer-item">CORE: <strong>HALF-LIFE POLARISCOPE</strong></span>
       <span class="footer-item">DIFFICULTY: <strong>HARD</strong></span>
       <span class="footer-item">BENCH CLOCK: <strong id="hudClock">00:00.00</strong></span>
-      <span class="footer-item footer-status" id="hudStatus">[1-5] UNIT &bull; [Q/E] POL &bull; [Z/C] ANA &bull; [T/G] TILT &bull; [F] PULSE</span>
+      <span class="footer-item footer-status" id="hudStatus">[A/D/W] MOVE &bull; [I] EQUIP &bull; [B] BOUNDS &bull; [F] PULSE</span>
     </footer>
   </div>
 
@@ -69,6 +69,7 @@
   <script src="js/physics/IsotopeDecaySystem.js"></script>
   <script src="js/physics/BridgeStressSystem.js"></script>
   <script src="js/physics/RayOptics.js"></script>
+  <script src="js/physics/CollisionSystem.js"></script>
   <script src="js/entities/Entities.js"></script>
   <script src="js/engine/StateStore.js"></script>
   <script src="js/engine/CanvasManager.js"></script>
@@ -84,6 +85,7 @@
   <script src="js/render/BridgeStressRenderer.js"></script>
   <script src="js/render/ViticAssemblyRenderer.js"></script>
   <script src="js/render/EntitiesRenderer.js"></script>
+  <script src="js/render/PhysicsDebugRenderer.js"></script>
   <script src="js/render/IsotopeHudRenderer.js"></script>
   <script src="js/engine/GameLoop.js"></script>
   <script src="js/main.js"></script>

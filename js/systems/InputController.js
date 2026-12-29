@@ -183,6 +183,10 @@
         this._cycleRayMode();
       } else if (k === "f" || k === "F") {
         if (this.callbacks.onPulseCore) this.callbacks.onPulseCore();
+      } else if (k === "i" || k === "I" || k === "Enter") {
+        if (this.callbacks.onInteract) this.callbacks.onInteract();
+      } else if (k === "b" || k === "B") {
+        this.state.physics.showColliders = !this.state.physics.showColliders;
       } else if (event.code === "Space" || k === "p" || k === "P") {
         event.preventDefault();
         if (this.callbacks.onTogglePause) this.callbacks.onTogglePause();

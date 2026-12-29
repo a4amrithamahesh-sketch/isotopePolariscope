@@ -94,6 +94,7 @@
         dynamicStressPatterns: true,
         bridgeStressDetection: true,
         isotopeDecay: true,
+        collisionPhysics: true,
         audioEngine: false
       };
 
@@ -137,6 +138,16 @@
       };
 
       this.notifications = [];
+
+      const cs = root.G12288.CollisionSystem;
+      this.physics = {
+        colliders: cs ? cs.createWorldColliders(this.config) : [],
+        equipmentZones: cs ? cs.createEquipmentZones(this.config) : [],
+        activeEquipmentId: null,
+        lastContact: null,
+        showColliders: false,
+        emitterFocusTimer: 0
+      };
     }
 
     _createBridgeSegments() {

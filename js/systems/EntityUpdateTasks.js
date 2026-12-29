@@ -10,60 +10,10 @@
       }
     }, 15);
 
-    // 25 — Player operator locomotion & calibrator targeting
+    // 25 — Player operator locomotion, AABB collisions & equipment zone detection
     updateSystem.register("playerMovement", function (dt, state, config) {
-      const pl = state.player;
-      const cfg = config.PLAYER;
-      const keys = input.keys;
-
-      pl.prevX = pl.x;
-      pl.prevY = pl.y;
-
-      let moveDir = 0;
-      if (keys.left) moveDir -= 1;
-      if (keys.right) moveDir += 1;
-
-      if (moveDir !== 0) {
-        pl.vx += moveDir * cfg.accel * dt;
-        pl.facing = moveDir;
-        pl.walkCycle += dt * 11;
-      } else {
-        pl.vx *= Math.exp(-cfg.friction * dt);
-        if (Math.abs(pl.vx) < 2) pl.vx = 0;
-      }
-
-      if (pl.vx > cfg.walkSpeed) pl.vx = cfg.walkSpeed;
-      if (pl.vx < -cfg.walkSpeed) pl.vx = -cfg.walkSpeed;
-
-      // Micro-hop boost to collect elevated isotope tokens
-      if (keys.up && pl.grounded) {
-        pl.vy = cfg.hopVelocity;
-        pl.grounded = false;
-      }
-
-      pl.vy += cfg.gravity * dt;
-      pl.x += pl.vx * dt;
-      pl.y += pl.vy * dt;
-
-      if (pl.x < cfg.minX) {
-        pl.x = cfg.minX;
-        pl.vx = 0;
-      } else if (pl.x > cfg.maxX) {
-        pl.x = cfg.maxX;
-        pl.vx = 0;
-      }
-
-      if (pl.y >= cfg.groundY) {
-        pl.y = cfg.groundY;
-        pl.vy = 0;
-        pl.grounded = true;
-      }
-
-      // Smoothly auto-aim optical calibrator toward selected unit (or nearest while walking)
-      const activeUnit = state.polariscopes[pl.activeUnitId];
-      if (activeUnit) {
-        pl.aimX += (activeUnit.x - pl.aimX) * Math.min(1, dt * 12);
-        pl.aimY += (activeUnit.y - pl.aimY) * Math.min(1, dt * 12);
+      if (root.G12288.CollisionSystem) {
+        root.G12288.CollisionSystem.stepPlayerPhysics(dt, state, config, input);
       }
     }, 25);
 
@@ -96,7 +46,7 @@
           tk.y += (targetBobY - tk.y) * Math.min(1, dt * 5);
         }
 
-        if (dist < cfg.pickupRadius) {
+        if (dist < cfg.pickupRadius || (root.G12288.CollisionSystem && root.G12288.CollisionSystem.circleIntersectsAABB(tk.x, tk.y, tk.radius, root.G12288.CollisionSystem.getPlayerAABB(pl, cfg)))) {
           tk.collected = true;
           pl.tokensCollected += 1;
           pl.energy = Math.min(pl.maxEnergy, pl.energy + tk.energyValue);
