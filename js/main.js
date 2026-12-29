@@ -53,6 +53,7 @@
     const batteryHudRenderer = new ns.BatteryHudRenderer(config);
     const levelHudRenderer = new ns.LevelHudRenderer(config);
     const screenOverlayRenderer = new ns.ScreenOverlayRenderer(config);
+    const audioEngine = new ns.AudioEngine();
 
     const canvasManager = new ns.CanvasManager(
       canvas,
@@ -141,13 +142,21 @@
         loop.stepOnce();
       },
       onPulseCore: function () {
-        ns.IsotopeDecaySystem.triggerCorePulse(state, config);
+        if (ns.IsotopeDecaySystem.triggerCorePulse(state, config)) {
+          audioEngine.playPulse();
+        }
       },
       onShuntPower: function () {
         ns.BatterySystem.shuntBetweenBuses(state, config);
       },
       onDash: function (dir) {
-        ns.CollisionSystem.triggerPlayerDash(state, config, dir);
+        if (ns.CollisionSystem.triggerPlayerDash(state, config, dir)) {
+          audioEngine.playDash();
+        }
+      },
+      onToggleAudio: function () {
+        const on = audioEngine.toggle();
+        ns.IsotopeDecaySystem.pushFeedback(state, on ? "AUDIO: ONLINE" : "AUDIO: MUTED", config.PALETTE.cyan, 1.4);
       },
       onInteract: function () {
         ns.CollisionSystem.interactWithActiveEquipment(state, config);
@@ -256,6 +265,7 @@
       batteryHudRenderer,
       levelHudRenderer,
       screenOverlayRenderer,
+      audioEngine,
       loop,
       hud
     };

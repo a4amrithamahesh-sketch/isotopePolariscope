@@ -214,6 +214,8 @@
         this.state.physics.showColliders = !this.state.physics.showColliders;
       } else if (k === "n" || k === "N") {
         if (this.callbacks.onNextLevel) this.callbacks.onNextLevel();
+      } else if (k === "m" || k === "M") {
+        if (this.callbacks.onToggleAudio) this.callbacks.onToggleAudio();
       } else if (event.code === "Space" || k === "p" || k === "P") {
         event.preventDefault();
         if (this.callbacks.onTogglePause) this.callbacks.onTogglePause();
