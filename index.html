@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="G12288 Isotope Polariscope - Scientific 2D Optical Stress Polariscope Simulation" />
+  <title>G12288 ISOTOPE POLARISCOPE</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div id="app" class="lab-shell" data-phase="1">
+    <header class="lab-header" aria-label="System header">
+      <div class="brand-cluster">
+        <span class="status-beacon" id="statusBeacon" aria-hidden="true"></span>
+        <div class="brand-text">
+          <h1 class="system-title">G12288 <span>ISOTOPE POLARISCOPE</span></h1>
+          <p class="system-subtitle">CYCLOTRON OPTICAL BENCH &bull; PHASE <span id="hudPhase">01</span>/20</p>
+        </div>
+      </div>
+
+      <div class="telemetry-strip" aria-live="polite">
+        <div class="telemetry-cell">
+          <span class="telemetry-label">MODE</span>
+          <span class="telemetry-value" id="hudMode">INITIALIZED</span>
+        </div>
+        <div class="telemetry-cell">
+          <span class="telemetry-label">VIEWPORT</span>
+          <span class="telemetry-value" id="hudResolution">1280×720</span>
+        </div>
+        <div class="telemetry-cell">
+          <span class="telemetry-label">DPR</span>
+          <span class="telemetry-value" id="hudDpr">1.0</span>
+        </div>
+        <div class="telemetry-cell">
+          <span class="telemetry-label">FPS</span>
+          <span class="telemetry-value" id="hudFps">--</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="stage-container" id="stageContainer">
+      <div class="canvas-frame" id="canvasFrame">
+        <canvas id="gameCanvas" width="1280" height="720" tabindex="0" aria-label="G12288 Isotope Polariscope simulation canvas">
+          Your browser does not support the HTML5 2D Canvas API.
+        </canvas>
+        <div class="frame-corner corner-tl" aria-hidden="true"></div>
+        <div class="frame-corner corner-tr" aria-hidden="true"></div>
+        <div class="frame-corner corner-bl" aria-hidden="true"></div>
+        <div class="frame-corner corner-br" aria-hidden="true"></div>
+      </div>
+    </main>
+
+    <footer class="lab-footer">
+      <span class="footer-item">CORE: <strong>HALF-LIFE POLARISCOPE</strong></span>
+      <span class="footer-item">DIFFICULTY: <strong>HARD</strong></span>
+      <span class="footer-item">BENCH CLOCK: <strong id="hudClock">00:00.00</strong></span>
+      <span class="footer-item footer-status" id="hudStatus">CANVAS ONLINE &mdash; AWAITING SUBSYSTEMS</span>
+    </footer>
+  </div>
+
+  <!-- Deterministic script load order (compatible with both file:// and http://) -->
+  <script src="js/config.js"></script>
+  <script src="js/engine/StateStore.js"></script>
+  <script src="js/engine/CanvasManager.js"></script>
+  <script src="js/engine/GameLoop.js"></script>
+  <script src="js/render/LabBackdropRenderer.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
