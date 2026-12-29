@@ -7,7 +7,7 @@
     GENRE: "SIMULATION",
     DIFFICULTY: "HARD",
     CORE_MECHANIC: "HALF-LIFE POLARISCOPE",
-    CURRENT_PHASE: 2,
+    CURRENT_PHASE: 3,
     TOTAL_PHASES: 20,
 
     // Logical simulation coordinate space (16:9 precision optical bench)
@@ -19,7 +19,22 @@
     // Fixed-step loop safeguards
     MAX_FRAME_DT: 0.05,
     FIXED_STEP: 1 / 60,
-    FPS_SAMPLE_INTERVAL: 0.4,
+    MAX_SUB_STEPS: 5,
+    FPS_SAMPLE_INTERVAL: 0.35,
+
+    // Phase 3 Animation Pipeline Parameters
+    ANIMATION: Object.freeze({
+      beamPacketCount: 6,
+      beamPacketSpeed: 215,
+      bridgeScanSpeed: 138,
+      gantrySweepSpeed: 0.42,
+      ringASpeed: 0.22,
+      ringBSpeed: -0.36,
+      coilSequenceSpeed: 4.5,
+      flareOrbitSpeed: 0.85,
+      waveFrequency: 0.075,
+      waveAmplitude: 11
+    }),
 
     // Scientific cyclotron lab palette
     PALETTE: Object.freeze({

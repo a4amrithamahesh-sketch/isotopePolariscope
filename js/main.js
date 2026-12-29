@@ -1,4 +1,4 @@
-/* G12288 ISOTOPE POLARISCOPE — Phase 2 Bootstrap Entry Point */
+/* G12288 ISOTOPE POLARISCOPE — Phase 3 Engine Bootstrap Entry Point */
 (function (root) {
   "use strict";
 
@@ -15,37 +15,6 @@
     );
   }
 
-  function updateSimulation(state, config, dt) {
-    state.elapsedTime += dt;
-    state.tickCount += 1;
-
-    // Cyclotron containment ring rotation & harmonic field pulse
-    state.cyclotron.ringAngleA += dt * 0.18;
-    state.cyclotron.ringAngleB -= dt * 0.31;
-    state.cyclotron.pulsePhase = state.elapsedTime * 2.2;
-    state.cyclotron.energyLevel = 0.78 + Math.sin(state.elapsedTime * 1.1) * 0.04;
-
-    // Drift ionized containment dust motes gently inside chamber
-    const particles = state.ambientParticles;
-    const w = config.WORLD_WIDTH;
-    const floorY = config.LAB.floorY;
-
-    for (let i = 0; i < particles.length; i += 1) {
-      const pt = particles[i];
-      pt.x += pt.vx * dt;
-      pt.y += pt.vy * dt;
-
-      if (pt.y < 108) {
-        pt.y = floorY - 12;
-      }
-      if (pt.x < 70) {
-        pt.x = w - 70;
-      } else if (pt.x > w - 70) {
-        pt.x = 70;
-      }
-    }
-  }
-
   function init() {
     const ns = root.G12288;
     const config = ns.Config;
@@ -58,6 +27,7 @@
       phase: document.getElementById("hudPhase"),
       mode: document.getElementById("hudMode"),
       resolution: document.getElementById("hudResolution"),
+      frameMs: document.getElementById("hudFrameMs"),
       dpr: document.getElementById("hudDpr"),
       fps: document.getElementById("hudFps"),
       clock: document.getElementById("hudClock"),
@@ -65,8 +35,29 @@
     };
 
     const state = new ns.StateStore(config);
+    const updateSystem = new ns.UpdateSystem(config);
+    const renderSystem = new ns.RenderSystem(config);
+
     const backdropRenderer = new ns.LabBackdropRenderer(config);
     const cyclotronRenderer = new ns.CyclotronLabRenderer(config);
+    const animationRenderer = new ns.AnimationRenderer(config);
+
+    // Register ordered render pipeline layers
+    renderSystem.registerLayer("backdrop", 0, function (ctx, st) {
+      backdropRenderer.renderBase(ctx, st);
+    }, { worldSpace: false });
+
+    renderSystem.registerLayer("cyclotronLab", 10, function (ctx, st) {
+      cyclotronRenderer.render(ctx, st);
+    }, { worldSpace: true });
+
+    renderSystem.registerLayer("animations", 20, function (ctx, st, alpha) {
+      animationRenderer.render(ctx, st, alpha);
+    }, { worldSpace: true });
+
+    renderSystem.registerLayer("overlay", 90, function (ctx, st) {
+      backdropRenderer.renderOverlay(ctx, st);
+    }, { worldSpace: false });
 
     const canvasManager = new ns.CanvasManager(
       canvas,
@@ -96,36 +87,58 @@
     const loop = new ns.GameLoop({
       maxDt: config.MAX_FRAME_DT,
       fixedStep: config.FIXED_STEP,
+      maxSubSteps: config.MAX_SUB_STEPS,
       fpsInterval: config.FPS_SAMPLE_INTERVAL,
       onUpdate: function (dt) {
-        if (state.isPaused) {
-          return;
-        }
-        updateSimulation(state, config, dt);
+        updateSystem.update(dt, state);
       },
-      onRender: function () {
-        const ctx = canvasManager.ctx;
+      onRender: function (alpha) {
         canvasManager.clear();
-        backdropRenderer.renderBase(ctx, state);
-        cyclotronRenderer.render(ctx, state);
-        backdropRenderer.renderOverlay(ctx, state);
+        renderSystem.render(canvasManager.ctx, state, alpha);
         hud.clock.textContent = formatClock(state.elapsedTime);
       },
-      onFps: function (fps) {
-        state.fps = fps;
-        hud.fps.textContent = String(fps);
+      onMetrics: function (metrics) {
+        state.fps = metrics.fps;
+        state.engine.frameTimeMs = metrics.frameTimeMs;
+        state.engine.updateTimeMs = metrics.updateTimeMs;
+        state.engine.renderTimeMs = metrics.renderTimeMs;
+        state.engine.subSteps = metrics.subSteps;
+        hud.fps.textContent = String(metrics.fps);
+        hud.frameMs.textContent = metrics.frameTimeMs.toFixed(1) + "ms";
+      },
+      onPauseChange: function (paused) {
+        state.isPaused = paused;
+        state.mode = paused ? "PAUSED" : "RUNNING";
+        hud.mode.textContent = state.mode;
+        hud.status.textContent = paused
+          ? "PAUSED — [P/SPACE] RESUME | [.] STEP"
+          : "ENGINE ACTIVE — [P/SPACE] PAUSE";
+      }
+    });
+
+    // Keyboard controls for simulation loop inspection
+    window.addEventListener("keydown", function (event) {
+      if (event.code === "Space" || event.key === "p" || event.key === "P") {
+        event.preventDefault();
+        loop.togglePause();
+      } else if (event.key === "." && loop.isPaused()) {
+        event.preventDefault();
+        loop.stepOnce();
       }
     });
 
     loop.start();
 
-    // Shared runtime handle for Phases 3–20
+    // Shared runtime handle for Phases 4–20
     root.PolariscopeApp = {
       config,
       state,
       canvasManager,
+      updateSystem,
+      renderSystem,
       backdropRenderer,
       cyclotronRenderer,
+      animationRenderer,
       loop,
       hud
     };

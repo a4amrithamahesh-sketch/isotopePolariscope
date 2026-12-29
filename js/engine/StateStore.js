@@ -9,12 +9,30 @@
     }
 
     reset() {
-      this.mode = "CONTAINMENT";
+      this.mode = "RUNNING";
       this.phase = this.config.CURRENT_PHASE;
       this.elapsedTime = 0;
       this.tickCount = 0;
       this.fps = 0;
       this.isPaused = false;
+      this.timeScale = 1;
+
+      this.engine = {
+        frameTimeMs: 0,
+        updateTimeMs: 0,
+        renderTimeMs: 0,
+        alpha: 0,
+        subSteps: 0,
+        lastStepDelta: 0
+      };
+
+      this.camera = {
+        offsetX: 0,
+        offsetY: 0,
+        shakeIntensity: 0,
+        shakeDecay: 6.5,
+        zoom: 1
+      };
 
       this.viewport = {
         width: this.config.WORLD_WIDTH,
@@ -34,18 +52,25 @@
       this.cyclotron = {
         ringAngleA: 0,
         ringAngleB: 0,
+        prevRingAngleA: 0,
+        prevRingAngleB: 0,
         pulsePhase: 0,
         energyLevel: 0.78,
-        fluxWave: 0
+        fluxWave: 0,
+        activeCoil: 0
       };
 
       this.bridge = this._createBridgeSegments();
       this.ambientParticles = this._createAmbientParticles();
+      this.animation = this._createAnimationState();
 
       // Subsystem readiness flags (updated progressively Phases 1–20)
       this.subsystems = {
         cyclotronScene: true,
         glassBridge: true,
+        updateSystem: true,
+        renderSystem: true,
+        animationSystem: true,
         stressField: false,
         polariscopeUnits: false,
         crossFilters: false,
@@ -90,7 +115,6 @@
       const cy = this.config.LAB.ringCenterY;
       const particles = [];
 
-      // Deterministic pseudo-random seeding for consistent initial framing
       let seed = 12288;
       const rand = function () {
         seed = (seed * 1664525 + 1013904223) >>> 0;
@@ -102,30 +126,78 @@
         if (insideField) {
           const angle = rand() * Math.PI * 2;
           const dist = 55 + rand() * 195;
+          const x = cx + Math.cos(angle) * dist;
+          const y = cy + Math.sin(angle) * dist;
           particles.push({
-            x: cx + Math.cos(angle) * dist,
-            y: cy + Math.sin(angle) * dist,
+            x: x,
+            y: y,
+            prevX: x,
+            prevY: y,
             vx: (rand() - 0.5) * 14,
             vy: -4 - rand() * 12,
             radius: 1 + rand() * 1.9,
             alpha: 0.16 + rand() * 0.42,
             hue: rand() > 0.3 ? "cyan" : "amber",
-            life: rand() * Math.PI * 2
+            life: rand() * Math.PI * 2,
+            swirl: true
           });
         } else {
+          const x = 80 + rand() * (this.config.WORLD_WIDTH - 160);
+          const y = 120 + rand() * (this.config.LAB.floorY - 140);
           particles.push({
-            x: 80 + rand() * (this.config.WORLD_WIDTH - 160),
-            y: 120 + rand() * (this.config.LAB.floorY - 140),
+            x: x,
+            y: y,
+            prevX: x,
+            prevY: y,
             vx: (rand() - 0.5) * 9,
             vy: -3 - rand() * 8,
             radius: 0.9 + rand() * 1.4,
             alpha: 0.1 + rand() * 0.28,
             hue: rand() > 0.5 ? "cyan" : "emerald",
-            life: rand() * Math.PI * 2
+            life: rand() * Math.PI * 2,
+            swirl: false
           });
         }
       }
       return particles;
+    }
+
+    _createAnimationState() {
+      const b = this.config.BRIDGE;
+      const spanW = b.endX - b.startX;
+      const count = this.config.ANIMATION.beamPacketCount;
+      const packets = [];
+
+      for (let i = 0; i < count; i += 1) {
+        const progress = i / count;
+        const x = b.startX + progress * spanW;
+        packets.push({
+          id: i,
+          x: x,
+          prevX: x,
+          speed: this.config.ANIMATION.beamPacketSpeed * (0.9 + (i % 3) * 0.08),
+          phaseOffset: i * ((Math.PI * 2) / count),
+          intensity: 0.65 + (i % 2) * 0.25,
+          polarized: i % 2 === 0
+        });
+      }
+
+      return {
+        scanX: b.startX,
+        prevScanX: b.startX,
+        scanDirection: 1,
+        gantryLaserX: this.config.LAB.ringCenterX,
+        prevGantryLaserX: this.config.LAB.ringCenterX,
+        flareAngle: 0,
+        prevFlareAngle: 0,
+        wavePhase: 0,
+        coilTimer: 0,
+        beamPackets: packets
+      };
+    }
+
+    addCameraShake(amount) {
+      this.camera.shakeIntensity = Math.min(18, this.camera.shakeIntensity + amount);
     }
 
     setViewport(metrics) {
