@@ -25,11 +25,12 @@
 
     const hud = {
       phase: document.getElementById("hudPhase"),
+      level: document.getElementById("hudLevel"),
+      timer: document.getElementById("hudTimer"),
       iso: document.getElementById("hudIso"),
       batA: document.getElementById("hudBatA"),
       batB: document.getElementById("hudBatB"),
-      stress: document.getElementById("hudStress"),
-      aligned: document.getElementById("hudAligned"),
+      calib: document.getElementById("hudCalib"),
       fps: document.getElementById("hudFps"),
       clock: document.getElementById("hudClock"),
       status: document.getElementById("hudStatus")
@@ -75,16 +76,21 @@
         renderSystem.render(canvasManager.ctx, state, alpha);
         hud.clock.textContent = formatClock(state.elapsedTime);
 
-        const aligned = state.polariscopes.reduce(function (acc, u) {
-          return acc + (u.aligned ? 1 : 0);
-        }, 0);
+        let alignSum = 0;
+        for (let i = 0; i < state.polariscopes.length; i += 1) {
+          alignSum += state.polariscopes[i].alignment || 0;
+        }
+        const calibPct = Math.round((alignSum / Math.max(1, state.polariscopes.length)) * 100);
+        if (state.level) {
+          hud.level.textContent = state.level.code;
+        }
+        hud.timer.textContent = formatClock(state.elapsedTime).slice(0, 5);
         hud.iso.textContent = Math.round((state.isotope.activityRatio || 0) * 100) + "%";
         if (state.batteries) {
           hud.batA.textContent = Math.round(state.batteries.optics.charge) + "%";
           hud.batB.textContent = Math.round(state.batteries.core.charge) + "%";
         }
-        hud.stress.textContent = (state.stressDetection.coveragePct || 0) + "%";
-        hud.aligned.textContent = aligned + "/" + state.polariscopes.length;
+        hud.calib.textContent = calibPct + "%";
 
         if (!state.isPaused && state.allObjectivesComplete) {
           hud.status.textContent = "ALL OBJECTIVES COMPLETE — [R] RESET";

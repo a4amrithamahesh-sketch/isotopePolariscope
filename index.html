@@ -8,36 +8,40 @@
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
-  <div id="app" class="lab-shell" data-phase="15">
+  <div id="app" class="lab-shell" data-phase="16">
     <header class="lab-header" aria-label="System header">
       <div class="brand-cluster">
         <span class="status-beacon" id="statusBeacon" aria-hidden="true"></span>
         <div class="brand-text">
           <h1 class="system-title">G12288 <span>ISOTOPE POLARISCOPE</span></h1>
-          <p class="system-subtitle">CYCLOTRON OPTICAL BENCH &bull; PHASE <span id="hudPhase">15</span>/20</p>
+          <p class="system-subtitle">CYCLOTRON OPTICAL BENCH &bull; PHASE <span id="hudPhase">16</span>/20</p>
         </div>
       </div>
 
       <div class="telemetry-strip" aria-live="polite">
+        <div class="telemetry-cell">
+          <span class="telemetry-label">LEVEL</span>
+          <span class="telemetry-value" id="hudLevel">LVL-01</span>
+        </div>
+        <div class="telemetry-cell">
+          <span class="telemetry-label">TIME</span>
+          <span class="telemetry-value" id="hudTimer">00:00</span>
+        </div>
         <div class="telemetry-cell">
           <span class="telemetry-label">ISO</span>
           <span class="telemetry-value" id="hudIso">100%</span>
         </div>
         <div class="telemetry-cell">
           <span class="telemetry-label">BUS-A</span>
-          <span class="telemetry-value" id="hudBatA">86%</span>
+          <span class="telemetry-value" id="hudBatA">90%</span>
         </div>
         <div class="telemetry-cell">
           <span class="telemetry-label">BUS-B</span>
-          <span class="telemetry-value" id="hudBatB">74%</span>
+          <span class="telemetry-value" id="hudBatB">85%</span>
         </div>
         <div class="telemetry-cell">
-          <span class="telemetry-label">STRESS</span>
-          <span class="telemetry-value" id="hudStress">0%</span>
-        </div>
-        <div class="telemetry-cell">
-          <span class="telemetry-label">ALIGNED</span>
-          <span class="telemetry-value" id="hudAligned">0/5</span>
+          <span class="telemetry-label">CALIB</span>
+          <span class="telemetry-value" id="hudCalib">0%</span>
         </div>
         <div class="telemetry-cell">
           <span class="telemetry-label">FPS</span>
