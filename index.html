@@ -8,20 +8,20 @@
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
-  <div id="app" class="lab-shell" data-phase="1">
+  <div id="app" class="lab-shell" data-phase="2">
     <header class="lab-header" aria-label="System header">
       <div class="brand-cluster">
         <span class="status-beacon" id="statusBeacon" aria-hidden="true"></span>
         <div class="brand-text">
           <h1 class="system-title">G12288 <span>ISOTOPE POLARISCOPE</span></h1>
-          <p class="system-subtitle">CYCLOTRON OPTICAL BENCH &bull; PHASE <span id="hudPhase">01</span>/20</p>
+          <p class="system-subtitle">CYCLOTRON OPTICAL BENCH &bull; PHASE <span id="hudPhase">02</span>/20</p>
         </div>
       </div>
 
       <div class="telemetry-strip" aria-live="polite">
         <div class="telemetry-cell">
           <span class="telemetry-label">MODE</span>
-          <span class="telemetry-value" id="hudMode">INITIALIZED</span>
+          <span class="telemetry-value" id="hudMode">CONTAINMENT</span>
         </div>
         <div class="telemetry-cell">
           <span class="telemetry-label">VIEWPORT</span>
@@ -54,7 +54,7 @@
       <span class="footer-item">CORE: <strong>HALF-LIFE POLARISCOPE</strong></span>
       <span class="footer-item">DIFFICULTY: <strong>HARD</strong></span>
       <span class="footer-item">BENCH CLOCK: <strong id="hudClock">00:00.00</strong></span>
-      <span class="footer-item footer-status" id="hudStatus">CANVAS ONLINE &mdash; AWAITING SUBSYSTEMS</span>
+      <span class="footer-item footer-status" id="hudStatus">CONTAINMENT ONLINE &mdash; GLASS BRIDGE MOUNTED</span>
     </footer>
   </div>
 
@@ -64,6 +64,7 @@
   <script src="js/engine/CanvasManager.js"></script>
   <script src="js/engine/GameLoop.js"></script>
   <script src="js/render/LabBackdropRenderer.js"></script>
+  <script src="js/render/CyclotronLabRenderer.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

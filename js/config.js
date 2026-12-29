@@ -7,7 +7,7 @@
     GENRE: "SIMULATION",
     DIFFICULTY: "HARD",
     CORE_MECHANIC: "HALF-LIFE POLARISCOPE",
-    CURRENT_PHASE: 1,
+    CURRENT_PHASE: 2,
     TOTAL_PHASES: 20,
 
     // Logical simulation coordinate space (16:9 precision optical bench)
@@ -24,17 +24,31 @@
     // Scientific cyclotron lab palette
     PALETTE: Object.freeze({
       void: "#04080e",
-      labBgInner: "#0c1d2b",
-      labBgOuter: "#050b13",
-      gridMinor: "rgba(56, 214, 245, 0.045)",
-      gridMajor: "rgba(56, 214, 245, 0.11)",
-      axis: "rgba(56, 214, 245, 0.24)",
-      ringPrimary: "rgba(56, 214, 245, 0.22)",
-      ringSecondary: "rgba(31, 168, 158, 0.16)",
-      ringSubtle: "rgba(122, 163, 181, 0.09)",
+      labBgInner: "#0c2030",
+      labBgOuter: "#040a11",
+      wallBase: "#0a1520",
+      wallRib: "#122436",
+      wallHighlight: "#1c3852",
+      metalDark: "#0e1925",
+      metalMid: "#192b3d",
+      metalLight: "#2a455e",
+      copperCoil: "#b87439",
+      copperGlow: "#f5b449",
+      gridMinor: "rgba(56, 214, 245, 0.032)",
+      gridMajor: "rgba(56, 214, 245, 0.085)",
+      axis: "rgba(56, 214, 245, 0.16)",
+      ringPrimary: "rgba(56, 214, 245, 0.3)",
+      ringSecondary: "rgba(31, 168, 158, 0.22)",
+      ringSubtle: "rgba(122, 163, 181, 0.11)",
+      glassTint: "rgba(92, 216, 248, 0.11)",
+      glassEdge: "rgba(155, 238, 255, 0.56)",
+      glassDeep: "rgba(22, 92, 130, 0.24)",
       cyan: "#38d6f5",
+      cyanSoft: "rgba(56, 214, 245, 0.35)",
       emerald: "#39e6a8",
       amber: "#f5b449",
+      danger: "#ff5d73",
+      violet: "#9d7eff",
       textPrimary: "#d9f1f8",
       textSecondary: "#7aa3b5",
       textMuted: "#4b6e7f"
@@ -53,6 +67,38 @@
       midRingRadius: 210,
       innerRingRadius: 112,
       reticleTickCount: 72
+    }),
+
+    // Phase 2 Cyclotron Containment Chamber Geometry
+    LAB: Object.freeze({
+      floorY: 548,
+      ceilingY: 84,
+      gantryY: 112,
+      leftBayX: 66,
+      rightBayX: 1030,
+      ringCenterX: 640,
+      ringCenterY: 332,
+      ringRadii: Object.freeze({
+        casingOuter: 274,
+        casingInner: 236,
+        coilTrack: 222,
+        plasmaOuter: 194,
+        plasmaInner: 174,
+        coreAperture: 132
+      }),
+      ambientParticleCount: 44
+    }),
+
+    // Transparent Glass Bridge Structural Layout (centerpiece for polariscope units)
+    BRIDGE: Object.freeze({
+      startX: 250,
+      endX: 1030,
+      deckY: 378,
+      deckHeight: 68,
+      thickness: 14,
+      bayCount: 5,
+      pillarOffsets: Object.freeze([0, 1, 2, 3, 4, 5]),
+      abutmentWidth: 66
     })
   });
 

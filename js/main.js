@@ -1,4 +1,4 @@
-/* G12288 ISOTOPE POLARISCOPE — Phase 1 Bootstrap Entry Point */
+/* G12288 ISOTOPE POLARISCOPE — Phase 2 Bootstrap Entry Point */
 (function (root) {
   "use strict";
 
@@ -13,6 +13,37 @@
       "." +
       String(hundredths).padStart(2, "0")
     );
+  }
+
+  function updateSimulation(state, config, dt) {
+    state.elapsedTime += dt;
+    state.tickCount += 1;
+
+    // Cyclotron containment ring rotation & harmonic field pulse
+    state.cyclotron.ringAngleA += dt * 0.18;
+    state.cyclotron.ringAngleB -= dt * 0.31;
+    state.cyclotron.pulsePhase = state.elapsedTime * 2.2;
+    state.cyclotron.energyLevel = 0.78 + Math.sin(state.elapsedTime * 1.1) * 0.04;
+
+    // Drift ionized containment dust motes gently inside chamber
+    const particles = state.ambientParticles;
+    const w = config.WORLD_WIDTH;
+    const floorY = config.LAB.floorY;
+
+    for (let i = 0; i < particles.length; i += 1) {
+      const pt = particles[i];
+      pt.x += pt.vx * dt;
+      pt.y += pt.vy * dt;
+
+      if (pt.y < 108) {
+        pt.y = floorY - 12;
+      }
+      if (pt.x < 70) {
+        pt.x = w - 70;
+      } else if (pt.x > w - 70) {
+        pt.x = 70;
+      }
+    }
   }
 
   function init() {
@@ -35,6 +66,7 @@
 
     const state = new ns.StateStore(config);
     const backdropRenderer = new ns.LabBackdropRenderer(config);
+    const cyclotronRenderer = new ns.CyclotronLabRenderer(config);
 
     const canvasManager = new ns.CanvasManager(
       canvas,
@@ -51,7 +83,7 @@
     hud.phase.textContent = String(config.CURRENT_PHASE).padStart(2, "0");
     hud.mode.textContent = state.mode;
 
-    // Baseline pointer tracking for subsequent polariscope interaction phases
+    // Baseline pointer tracking for polariscope interaction phases
     canvas.addEventListener("pointermove", function (event) {
       const world = canvasManager.clientToWorld(event.clientX, event.clientY);
       state.setPointer(world.x, world.y, true);
@@ -69,12 +101,14 @@
         if (state.isPaused) {
           return;
         }
-        state.elapsedTime += dt;
-        state.tickCount += 1;
+        updateSimulation(state, config, dt);
       },
       onRender: function () {
+        const ctx = canvasManager.ctx;
         canvasManager.clear();
-        backdropRenderer.render(canvasManager.ctx, state);
+        backdropRenderer.renderBase(ctx, state);
+        cyclotronRenderer.render(ctx, state);
+        backdropRenderer.renderOverlay(ctx, state);
         hud.clock.textContent = formatClock(state.elapsedTime);
       },
       onFps: function (fps) {
@@ -85,12 +119,13 @@
 
     loop.start();
 
-    // Shared runtime handle for Phases 2–20
+    // Shared runtime handle for Phases 3–20
     root.PolariscopeApp = {
       config,
       state,
       canvasManager,
       backdropRenderer,
+      cyclotronRenderer,
       loop,
       hud
     };
