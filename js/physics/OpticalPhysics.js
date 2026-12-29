@@ -75,16 +75,31 @@
   }
 
   /**
+   * Snell's law optical path-length factor for tilted borosilicate plate.
+   */
+  function computeTiltPathFactor(tiltDeg, refractiveIndex) {
+    const n = refractiveIndex || 1.52;
+    const rad = (tiltDeg * Math.PI) / 180;
+    const sinInternal = Math.max(-0.98, Math.min(0.98, Math.sin(rad) / n));
+    const cosInternal = Math.sqrt(Math.max(0.05, 1 - sinInternal * sinInternal));
+    return 1 / cosInternal;
+  }
+
+  /**
    * Evaluates full optical state for a single Vitic polariscope unit.
    */
   function evaluateUnitOptics(unit, config) {
     const pc = config.POLARISCOPES;
     const tolRad = (pc.alignmentToleranceDeg * Math.PI) / 180;
+    const tiltTolDeg = pc.tiltToleranceDeg || 5.5;
 
     const transmission = computeMalusTransmission(unit.angle, unit.analyzerAngle);
     const crossDelta = Math.abs(axialDiff(unit.analyzerAngle, unit.angle));
     const crossAngleDeg = (crossDelta * 180) / Math.PI;
     const isDarkField = unit.fieldMode === "DARK";
+
+    // Snell refraction optical path amplification from filter tilt
+    const pathFactor = computeTiltPathFactor(unit.tiltDeg || 0, pc.glassRefractiveIndex);
 
     // Distance of polarizer from specimen principal stress target axis
     const polDiff = Math.abs(axialDiff(unit.angle, unit.targetAngle));
@@ -95,24 +110,33 @@
     const analyzerError = Math.abs(crossDelta - idealCross);
     const crossScore = Math.max(0, 1 - analyzerError / (Math.PI * 0.5));
 
-    // Contrast / stress-fringe clarity peaks when crossed accurately & polarizer aligned
-    const fringeClarity = Math.pow(polScore * 0.68 + crossScore * 0.32, 1.35);
-    const alignment = polScore * 0.7 + crossScore * 0.3;
+    // Tilt alignment score relative to specimen target inclination
+    const tiltDiffDeg = Math.abs((unit.tiltDeg || 0) - (unit.targetTiltDeg || 0));
+    const tiltScore = Math.max(0, 1 - tiltDiffDeg / (pc.maxTiltDeg || 35));
 
-    // Effective retardation in nanometers (typical borosilicate stress photoelasticity)
+    // Contrast / stress-fringe clarity peaks when crossed, aligned, and tilt-matched
+    const fringeClarity = Math.pow(polScore * 0.56 + crossScore * 0.24 + tiltScore * 0.2, 1.3);
+    const alignment = polScore * 0.56 + crossScore * 0.24 + tiltScore * 0.2;
+
+    // Effective retardation in nanometers shifted by Snell tilt path factor
     const retardationNm = Math.round(
-      unit.specimen.retardation * 240 * (0.25 + 0.75 * fringeClarity)
+      unit.specimen.retardation * pathFactor * 240 * (0.25 + 0.75 * fringeClarity)
     );
 
-    const aligned = polDiff <= tolRad && analyzerError <= (tolRad * 1.45);
+    const aligned =
+      polDiff <= tolRad &&
+      analyzerError <= tolRad * 1.45 &&
+      tiltDiffDeg <= tiltTolDeg;
 
     unit.transmission = transmission;
     unit.crossAngleDeg = crossAngleDeg;
     unit.fringeClarity = fringeClarity;
     unit.retardationNm = retardationNm;
+    unit.pathFactor = pathFactor;
     unit.alignment = alignment;
     unit.polScore = polScore;
     unit.crossScore = crossScore;
+    unit.tiltScore = tiltScore;
     unit.isoclinicAngle = normalizeAnglePi(unit.angle - unit.targetAngle);
     unit.aligned = aligned;
     return unit;
@@ -151,6 +175,7 @@
     axialDiff: axialDiff,
     computeMalusTransmission: computeMalusTransmission,
     computePhotoelasticIntensity: computePhotoelasticIntensity,
+    computeTiltPathFactor: computeTiltPathFactor,
     sampleIsochromaticColor: sampleIsochromaticColor,
     evaluateUnitOptics: evaluateUnitOptics,
     computeBenchMetrics: computeBenchMetrics

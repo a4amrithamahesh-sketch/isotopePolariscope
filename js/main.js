@@ -25,9 +25,9 @@
 
     const hud = {
       phase: document.getElementById("hudPhase"),
-      mode: document.getElementById("hudMode"),
+      unit: document.getElementById("hudUnit"),
+      tilt: document.getElementById("hudTilt"),
       trans: document.getElementById("hudTrans"),
-      tokens: document.getElementById("hudTokens"),
       aligned: document.getElementById("hudAligned"),
       fps: document.getElementById("hudFps"),
       clock: document.getElementById("hudClock"),
@@ -70,12 +70,16 @@
         const aligned = state.polariscopes.reduce(function (acc, u) {
           return acc + (u.aligned ? 1 : 0);
         }, 0);
-        hud.tokens.textContent = state.player.tokensCollected + "/" + state.tokens.length;
+        const activeUnit = state.polariscopes[state.player.activeUnitId];
+        if (activeUnit) {
+          const td = activeUnit.tiltDeg || 0;
+          hud.unit.textContent = activeUnit.code;
+          hud.tilt.textContent = (td >= 0 ? "+" : "") + td.toFixed(1) + "°";
+        }
         hud.aligned.textContent = aligned + "/" + state.polariscopes.length;
         hud.trans.textContent = Math.round((state.opticsMetrics.avgTransmission || 0) * 100) + "%";
 
         if (!state.isPaused && state.allObjectivesComplete) {
-          hud.mode.textContent = "STABILIZED";
           hud.status.textContent = "ALL OBJECTIVES COMPLETE — [R] RESET";
         }
       },
@@ -90,10 +94,9 @@
       onPauseChange: function (paused) {
         state.isPaused = paused;
         state.mode = paused ? "PAUSED" : "RUNNING";
-        hud.mode.textContent = state.mode;
         hud.status.textContent = paused
           ? "PAUSED — [P/SPACE] RESUME | [.] STEP"
-          : "[A/D] MOVE • [Q/E] POL • [Z/C] ANA • [X] DF/BF • [V] λ/4";
+          : "[1-5/TAB] SELECT • [Q/E] POL • [Z/C] ANA • [T/G] TILT • [SHIFT] FINE";
       }
     });
 
@@ -106,8 +109,7 @@
       },
       onReset: function () {
         state.reset();
-        hud.mode.textContent = "RUNNING";
-        hud.status.textContent = "[A/D] MOVE • [Q/E] POL • [Z/C] ANA • [X] DF/BF • [V] λ/4";
+        hud.status.textContent = "[1-5/TAB] SELECT • [Q/E] POL • [Z/C] ANA • [T/G] TILT • [SHIFT] FINE";
       }
     });
 
@@ -142,7 +144,6 @@
     }, { worldSpace: false });
 
     hud.phase.textContent = String(config.CURRENT_PHASE).padStart(2, "0");
-    hud.mode.textContent = state.mode;
 
     loop.start();
 

@@ -7,7 +7,7 @@
     GENRE: "SIMULATION",
     DIFFICULTY: "HARD",
     CORE_MECHANIC: "HALF-LIFE POLARISCOPE",
-    CURRENT_PHASE: 5,
+    CURRENT_PHASE: 6,
     TOTAL_PHASES: 20,
 
     // Logical simulation coordinate space (16:9 precision optical bench)
@@ -138,12 +138,20 @@
     POLARISCOPES: Object.freeze({
       unitYOffset: 34,
       radius: 30,
-      rotateSpeed: 1.75,
-      analyzerRotateSpeed: 1.65,
+      rotateSpeed: 1.85,
+      analyzerRotateSpeed: 1.75,
+      tiltSpeedDeg: 46,
+      maxTiltDeg: 35,
+      tiltToleranceDeg: 5.5,
+      fineMultiplier: 0.22,
+      rotationDamping: 12,
+      glassRefractiveIndex: 1.52,
       alignmentToleranceDeg: 8.0,
       targetAnglesDeg: Object.freeze([25, 118, 62, 154, 90]),
       initialAnglesDeg: Object.freeze([78, 34, 146, 82, 18]),
       analyzerOffsetsDeg: Object.freeze([108, 72, 102, 74, 112]),
+      targetTiltsDeg: Object.freeze([0, -10, 12, -8, 6]),
+      initialTiltsDeg: Object.freeze([14, 8, -12, 10, -14]),
       specimens: Object.freeze([
         Object.freeze({ type: "notched-beam", label: "NOTCHED BEAM", retardation: 2.2, thicknessMm: 12 }),
         Object.freeze({ type: "twin-hole", label: "TWIN-HOLE GUSSET", retardation: 2.8, thicknessMm: 14 }),

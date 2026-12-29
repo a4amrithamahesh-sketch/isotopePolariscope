@@ -8,28 +8,28 @@
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
-  <div id="app" class="lab-shell" data-phase="5">
+  <div id="app" class="lab-shell" data-phase="6">
     <header class="lab-header" aria-label="System header">
       <div class="brand-cluster">
         <span class="status-beacon" id="statusBeacon" aria-hidden="true"></span>
         <div class="brand-text">
           <h1 class="system-title">G12288 <span>ISOTOPE POLARISCOPE</span></h1>
-          <p class="system-subtitle">CYCLOTRON OPTICAL BENCH &bull; PHASE <span id="hudPhase">05</span>/20</p>
+          <p class="system-subtitle">CYCLOTRON OPTICAL BENCH &bull; PHASE <span id="hudPhase">06</span>/20</p>
         </div>
       </div>
 
       <div class="telemetry-strip" aria-live="polite">
         <div class="telemetry-cell">
-          <span class="telemetry-label">MODE</span>
-          <span class="telemetry-value" id="hudMode">RUNNING</span>
+          <span class="telemetry-label">UNIT</span>
+          <span class="telemetry-value" id="hudUnit">PU-01</span>
+        </div>
+        <div class="telemetry-cell">
+          <span class="telemetry-label">TILT</span>
+          <span class="telemetry-value" id="hudTilt">0.0°</span>
         </div>
         <div class="telemetry-cell">
           <span class="telemetry-label">TRANS</span>
           <span class="telemetry-value" id="hudTrans">0%</span>
-        </div>
-        <div class="telemetry-cell">
-          <span class="telemetry-label">TOKENS</span>
-          <span class="telemetry-value" id="hudTokens">0/10</span>
         </div>
         <div class="telemetry-cell">
           <span class="telemetry-label">ALIGNED</span>
@@ -58,7 +58,7 @@
       <span class="footer-item">CORE: <strong>HALF-LIFE POLARISCOPE</strong></span>
       <span class="footer-item">DIFFICULTY: <strong>HARD</strong></span>
       <span class="footer-item">BENCH CLOCK: <strong id="hudClock">00:00.00</strong></span>
-      <span class="footer-item footer-status" id="hudStatus">[A/D] MOVE &bull; [Q/E] POL &bull; [Z/C] ANA &bull; [X] DF/BF &bull; [V] λ/4</span>
+      <span class="footer-item footer-status" id="hudStatus">[1-5/TAB] SELECT &bull; [Q/E] POL &bull; [Z/C] ANA &bull; [T/G] TILT &bull; [SHIFT] FINE</span>
     </footer>
   </div>
 

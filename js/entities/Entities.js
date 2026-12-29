@@ -37,6 +37,8 @@
       const targetAngle = degToRad(pc.targetAnglesDeg[i % pc.targetAnglesDeg.length]);
       const analyzerOffset = degToRad(pc.analyzerOffsetsDeg[i % pc.analyzerOffsetsDeg.length]);
       const analyzerAngle = angle + analyzerOffset;
+      const tiltDeg = pc.initialTiltsDeg[i % pc.initialTiltsDeg.length];
+      const targetTiltDeg = pc.targetTiltsDeg[i % pc.targetTiltsDeg.length];
       const specimen = pc.specimens[i % pc.specimens.length];
 
       units.push({
@@ -51,6 +53,13 @@
         analyzerAngle: analyzerAngle,
         prevAnalyzerAngle: analyzerAngle,
         targetAngle: targetAngle,
+        tiltDeg: tiltDeg,
+        prevTiltDeg: tiltDeg,
+        targetTiltDeg: targetTiltDeg,
+        tiltVel: 0,
+        analyzerVel: 0,
+        pathFactor: 1,
+        tiltScore: 0,
         specimen: specimen,
         fieldMode: "DARK",
         quarterWaveActive: false,

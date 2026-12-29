@@ -117,7 +117,8 @@
         const u = units[i];
         u.prevAngle = u.angle;
         u.prevAnalyzerAngle = u.analyzerAngle;
-        const hover = state.pointer.inside && Math.hypot(state.pointer.x - u.x, state.pointer.y - u.y) <= u.radius + 16;
+        u.prevTiltDeg = u.tiltDeg;
+        const hover = state.pointer.inside && Math.hypot(state.pointer.x - u.x, state.pointer.y - u.y) <= u.radius + 18;
         u.hovered = hover;
 
         const pDist = Math.abs(pl.x - u.x);
@@ -138,14 +139,17 @@
         }
       }
 
-      // Keyboard rotation on currently selected unit: [Q/E] Polarizer, [Z/C] Analyzer
+      // Smooth continuous keyboard acceleration + velocity damping on selected unit
       const activeUnit = units[pl.activeUnitId];
+      const fineScale = keys.fine ? pc.fineMultiplier : 1;
+      const damp = Math.exp(-pc.rotationDamping * dt);
+
       if (activeUnit) {
         let polRot = 0;
         if (keys.rotateCCW) polRot -= 1;
         if (keys.rotateCW) polRot += 1;
         if (polRot !== 0) {
-          activeUnit.angle += polRot * pc.rotateSpeed * dt;
+          activeUnit.angularVel += (polRot * pc.rotateSpeed * fineScale - activeUnit.angularVel) * Math.min(1, dt * 16);
           activeUnit.inspected = true;
         }
 
@@ -153,14 +157,44 @@
         if (keys.analyzerCCW) anaRot -= 1;
         if (keys.analyzerCW) anaRot += 1;
         if (anaRot !== 0) {
-          activeUnit.analyzerAngle += anaRot * pc.analyzerRotateSpeed * dt;
+          activeUnit.analyzerVel += (anaRot * pc.analyzerRotateSpeed * fineScale - activeUnit.analyzerVel) * Math.min(1, dt * 16);
+          activeUnit.inspected = true;
+        }
+
+        let tiltInput = 0;
+        if (keys.tiltUp) tiltInput += 1;
+        if (keys.tiltDown) tiltInput -= 1;
+        if (tiltInput !== 0) {
+          activeUnit.tiltVel += (tiltInput * pc.tiltSpeedDeg * fineScale - activeUnit.tiltVel) * Math.min(1, dt * 15);
           activeUnit.inspected = true;
         }
       }
 
-      // Evaluate full Malus/photoelastic cross-filter state per unit
+      // Integrate continuous velocities & evaluate optical state per unit
       for (let i = 0; i < units.length; i += 1) {
         const u = units[i];
+
+        if (Math.abs(u.angularVel) > 0.0005) {
+          u.angle += u.angularVel * dt;
+          u.angularVel *= damp;
+        } else {
+          u.angularVel = 0;
+        }
+
+        if (Math.abs(u.analyzerVel) > 0.0005) {
+          u.analyzerAngle += u.analyzerVel * dt;
+          u.analyzerVel *= damp;
+        } else {
+          u.analyzerVel = 0;
+        }
+
+        if (Math.abs(u.tiltVel) > 0.02) {
+          u.tiltDeg = Math.max(-pc.maxTiltDeg, Math.min(pc.maxTiltDeg, u.tiltDeg + u.tiltVel * dt));
+          u.tiltVel *= damp;
+        } else {
+          u.tiltVel = 0;
+        }
+
         const wasAligned = u.aligned;
         optics.evaluateUnitOptics(u, config);
 

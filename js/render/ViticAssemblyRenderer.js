@@ -33,6 +33,9 @@
 
       // 4. Right-side live Optical Bench Inspector telemetry panel
       this._drawOpticalInspectorPanel(ctx, state, interp, p);
+
+      // 5. Clickable bottom unit selector bar [1-5]
+      this._drawUnitSelectorBar(ctx, state, interp, p);
     }
 
     _drawOpticalMountStacks(ctx, units, segs, p) {
@@ -251,6 +254,9 @@
     _drawPolariscopeAssembly(ctx, u, alpha, p) {
       const polAng = lerp(u.prevAngle, u.angle, alpha);
       const anaAng = lerp(u.prevAnalyzerAngle, u.analyzerAngle, alpha);
+      const tiltDeg = lerp(u.prevTiltDeg || 0, u.tiltDeg || 0, alpha);
+      const tiltRad = (tiltDeg * Math.PI) / 180;
+      const tiltScaleY = Math.max(0.66, Math.cos(tiltRad * 1.15));
       const r = u.radius;
       const outerR = r + 6;
       const primaryColor = u.aligned ? p.emerald : u.selected ? p.cyan : u.hovered ? p.amber : "rgba(120, 210, 240, 0.72)";
@@ -269,6 +275,10 @@
         ctx.arc(0, 0, glowR, 0, Math.PI * 2);
         ctx.fill();
       }
+
+      // Apply 3D-foreshortened elliptical gimbal tilt perspective
+      ctx.save();
+      ctx.scale(1, tiltScaleY);
 
       // 1. Outer ANALYZER stage ring (brass/amber vernier ticks)
       ctx.beginPath();
@@ -393,6 +403,28 @@
         ctx.setLineDash([]);
       }
 
+      // End tilted gimbal perspective transform
+      ctx.restore();
+
+      // Side tilt arc indicator showing current pitch vs target inclination
+      const arcX = outerR + 14;
+      const maxT = this.config.POLARISCOPES.maxTiltDeg || 35;
+      ctx.strokeStyle = "rgba(120, 180, 210, 0.28)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(arcX, -18);
+      ctx.lineTo(arcX, 18);
+      ctx.stroke();
+
+      const targetY = -(u.targetTiltDeg / maxT) * 16;
+      const currentY = -(tiltDeg / maxT) * 16;
+      ctx.fillStyle = p.emerald;
+      ctx.fillRect(arcX - 3, targetY - 1, 6, 2);
+      ctx.fillStyle = Math.abs(tiltDeg - u.targetTiltDeg) <= 5.5 ? p.emerald : p.amber;
+      ctx.beginPath();
+      ctx.arc(arcX, currentY, 3, 0, Math.PI * 2);
+      ctx.fill();
+
       // Labels above hood & below deck slab
       ctx.textAlign = "center";
       ctx.font = '700 9px "Cascadia Mono", Consolas, monospace';
@@ -403,9 +435,10 @@
 
       const pDeg = String(Math.round(this.optics.normalizeAngleDeg180(polAng))).padStart(3, "0");
       const aDeg = String(Math.round(this.optics.normalizeAngleDeg180(anaAng))).padStart(3, "0");
+      const tStr = (tiltDeg >= 0 ? "+" : "") + tiltDeg.toFixed(0) + "°";
       ctx.font = '600 8.5px "Cascadia Mono", Consolas, monospace';
       ctx.fillStyle = u.aligned ? p.emerald : p.textSecondary;
-      ctx.fillText("P:" + pDeg + "°  A:" + aDeg + "°", 0, outerR + 26);
+      ctx.fillText("P:" + pDeg + " A:" + aDeg + " T:" + tStr, 0, outerR + 26);
 
       ctx.restore();
     }
@@ -417,15 +450,17 @@
       const x = this.config.WORLD_WIDTH - 284;
       const y = 44;
       const w = 258;
-      const h = 132;
+      const h = 148;
 
       const polAng = lerp(u.prevAngle, u.angle, alpha);
       const anaAng = lerp(u.prevAnalyzerAngle, u.analyzerAngle, alpha);
+      const tiltDeg = lerp(u.prevTiltDeg || 0, u.tiltDeg || 0, alpha);
       const pDeg = Math.round(this.optics.normalizeAngleDeg180(polAng));
       const aDeg = Math.round(this.optics.normalizeAngleDeg180(anaAng));
       const crossDeg = Math.round(u.crossAngleDeg || 0);
       const transPct = Math.round((u.transmission || 0) * 100);
       const clarityPct = Math.round((u.fringeClarity || 0) * 100);
+      const fineActive = root.PolariscopeApp && root.PolariscopeApp.inputController && root.PolariscopeApp.inputController.keys.fine;
 
       ctx.save();
       ctx.fillStyle = "rgba(6, 15, 24, 0.84)";
@@ -439,7 +474,11 @@
       ctx.font = '700 10px "Cascadia Mono", Consolas, monospace';
       ctx.fillStyle = u.aligned ? p.emerald : p.cyan;
       ctx.textAlign = "left";
-      ctx.fillText("VITIC OPTICS • " + u.code + " (" + u.bayCode + ")", x + 12, y + 18);
+      ctx.fillText(
+        "VITIC OPTICS • " + u.code + (fineActive ? " [FINE]" : ""),
+        x + 12,
+        y + 18
+      );
 
       ctx.strokeStyle = "rgba(56, 214, 245, 0.16)";
       ctx.beginPath();
@@ -448,12 +487,15 @@
       ctx.stroke();
 
       // Left column telemetry lines
+      const tStr = (tiltDeg >= 0 ? "+" : "") + tiltDeg.toFixed(1) + "°";
+      const targetTStr = (u.targetTiltDeg >= 0 ? "+" : "") + u.targetTiltDeg + "°";
       ctx.font = '500 9.5px "Cascadia Mono", Consolas, monospace';
       const rows = [
         ["SPECIMEN", u.specimen.label, p.textPrimary],
         ["POL / ANA", pDeg + "° / " + aDeg + "°", p.cyan],
+        ["TILT / TGT", tStr + " / " + targetTStr, Math.abs(tiltDeg - u.targetTiltDeg) <= 5.5 ? p.emerald : p.amber],
         ["CROSS Δθ", crossDeg + "° (" + u.fieldMode + ")", p.amber],
-        ["MALUS T", transPct + "%", p.textPrimary],
+        ["PATH / T", (u.pathFactor || 1).toFixed(2) + "× | " + transPct + "%", p.textPrimary],
         ["RETARD.", (u.retardationNm || 0) + " nm", u.aligned ? p.emerald : p.violet]
       ];
 
@@ -516,10 +558,56 @@
 
       // Contrast clarity micro-bar across panel bottom
       ctx.fillStyle = "#122638";
-      ctx.fillRect(x + 12, y + h - 14, w - 24, 5);
+      ctx.fillRect(x + 12, y + h - 13, w - 24, 5);
       ctx.fillStyle = u.aligned ? p.emerald : p.cyan;
-      ctx.fillRect(x + 12, y + h - 14, Math.round((w - 24) * (clarityPct / 100)), 5);
+      ctx.fillRect(x + 12, y + h - 13, Math.round((w - 24) * (clarityPct / 100)), 5);
 
+      ctx.restore();
+    }
+
+    _drawUnitSelectorBar(ctx, state, alpha, p) {
+      const units = state.polariscopes;
+      const count = units.length;
+      const pillW = 118;
+      const pillH = 38;
+      const gap = 14;
+      const totalW = count * pillW + (count - 1) * gap;
+      const startX = (this.config.WORLD_WIDTH - totalW) * 0.5;
+      const startY = 618;
+
+      ctx.save();
+      for (let i = 0; i < count; i += 1) {
+        const u = units[i];
+        const px = startX + i * (pillW + gap);
+        const polDeg = Math.round(this.optics.normalizeAngleDeg180(lerp(u.prevAngle, u.angle, alpha)));
+        const anaDeg = Math.round(this.optics.normalizeAngleDeg180(lerp(u.prevAnalyzerAngle, u.analyzerAngle, alpha)));
+        const tiltDeg = lerp(u.prevTiltDeg || 0, u.tiltDeg || 0, alpha);
+        const border = u.aligned ? p.emerald : u.selected ? p.cyan : "rgba(72, 185, 224, 0.25)";
+
+        ctx.fillStyle = u.selected ? "rgba(14, 38, 56, 0.92)" : "rgba(6, 15, 24, 0.82)";
+        ctx.strokeStyle = border;
+        ctx.lineWidth = u.selected ? 1.8 : 1;
+        ctx.beginPath();
+        ctx.roundRect(px, startY, pillW, pillH, 4);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.textAlign = "left";
+        ctx.font = '700 9.5px "Cascadia Mono", Consolas, monospace';
+        ctx.fillStyle = u.aligned ? p.emerald : u.selected ? p.cyan : p.textPrimary;
+        ctx.fillText("[" + (i + 1) + "] " + u.code + (u.aligned ? " ✓" : ""), px + 9, startY + 14);
+
+        ctx.font = '500 8.5px "Cascadia Mono", Consolas, monospace';
+        ctx.fillStyle = p.textSecondary;
+        const tStr = (tiltDeg >= 0 ? "+" : "") + Math.round(tiltDeg) + "°";
+        ctx.fillText("P" + polDeg + "° A" + anaDeg + "° T" + tStr, px + 9, startY + 29);
+
+        // Mini alignment fill strip along pill bottom
+        ctx.fillStyle = "#102436";
+        ctx.fillRect(px + 2, startY + pillH - 3, pillW - 4, 2);
+        ctx.fillStyle = u.aligned ? p.emerald : p.cyan;
+        ctx.fillRect(px + 2, startY + pillH - 3, Math.round((pillW - 4) * (u.alignment || 0)), 2);
+      }
       ctx.restore();
     }
   }
