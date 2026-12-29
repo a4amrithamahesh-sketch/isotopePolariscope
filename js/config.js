@@ -7,7 +7,7 @@
     GENRE: "SIMULATION",
     DIFFICULTY: "HARD",
     CORE_MECHANIC: "HALF-LIFE POLARISCOPE",
-    CURRENT_PHASE: 4,
+    CURRENT_PHASE: 5,
     TOTAL_PHASES: 20,
 
     // Logical simulation coordinate space (16:9 precision optical bench)
@@ -137,11 +137,20 @@
     // Interactive Polariscope Units (mounted over bridge bays BG-01..BG-05)
     POLARISCOPES: Object.freeze({
       unitYOffset: 34,
-      radius: 36,
+      radius: 30,
       rotateSpeed: 1.75,
-      alignmentToleranceDeg: 7.5,
+      analyzerRotateSpeed: 1.65,
+      alignmentToleranceDeg: 8.0,
       targetAnglesDeg: Object.freeze([25, 118, 62, 154, 90]),
-      initialAnglesDeg: Object.freeze([78, 34, 146, 82, 18])
+      initialAnglesDeg: Object.freeze([78, 34, 146, 82, 18]),
+      analyzerOffsetsDeg: Object.freeze([108, 72, 102, 74, 112]),
+      specimens: Object.freeze([
+        Object.freeze({ type: "notched-beam", label: "NOTCHED BEAM", retardation: 2.2, thicknessMm: 12 }),
+        Object.freeze({ type: "twin-hole", label: "TWIN-HOLE GUSSET", retardation: 2.8, thicknessMm: 14 }),
+        Object.freeze({ type: "arch-rib", label: "ARCH RIB SPAN", retardation: 2.0, thicknessMm: 10 }),
+        Object.freeze({ type: "center-crack", label: "FRACTURE PLATE", retardation: 3.1, thicknessMm: 15 }),
+        Object.freeze({ type: "stepped-truss", label: "STEPPED TRUSS", retardation: 2.5, thicknessMm: 12 })
+      ])
     }),
 
     // Lightweight Floating Energy Tokens

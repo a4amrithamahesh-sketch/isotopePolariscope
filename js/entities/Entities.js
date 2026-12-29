@@ -35,6 +35,9 @@
       const seg = bridgeSegments[i];
       const angle = degToRad(pc.initialAnglesDeg[i % pc.initialAnglesDeg.length]);
       const targetAngle = degToRad(pc.targetAnglesDeg[i % pc.targetAnglesDeg.length]);
+      const analyzerOffset = degToRad(pc.analyzerOffsetsDeg[i % pc.analyzerOffsetsDeg.length]);
+      const analyzerAngle = angle + analyzerOffset;
+      const specimen = pc.specimens[i % pc.specimens.length];
 
       units.push({
         id: i,
@@ -45,7 +48,19 @@
         radius: pc.radius,
         angle: angle,
         prevAngle: angle,
+        analyzerAngle: analyzerAngle,
+        prevAnalyzerAngle: analyzerAngle,
         targetAngle: targetAngle,
+        specimen: specimen,
+        fieldMode: "DARK",
+        quarterWaveActive: false,
+        transmission: 0,
+        crossAngleDeg: 90,
+        fringeClarity: 0,
+        retardationNm: 0,
+        polScore: 0,
+        crossScore: 0,
+        isoclinicAngle: 0,
         angularVel: 0,
         alignment: 0,
         aligned: false,

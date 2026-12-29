@@ -26,9 +26,9 @@
     const hud = {
       phase: document.getElementById("hudPhase"),
       mode: document.getElementById("hudMode"),
+      trans: document.getElementById("hudTrans"),
       tokens: document.getElementById("hudTokens"),
       aligned: document.getElementById("hudAligned"),
-      frameMs: document.getElementById("hudFrameMs"),
       fps: document.getElementById("hudFps"),
       clock: document.getElementById("hudClock"),
       status: document.getElementById("hudStatus")
@@ -41,6 +41,7 @@
     const backdropRenderer = new ns.LabBackdropRenderer(config);
     const cyclotronRenderer = new ns.CyclotronLabRenderer(config);
     const animationRenderer = new ns.AnimationRenderer(config);
+    const viticRenderer = new ns.ViticAssemblyRenderer(config, ns.OpticalPhysics);
     const entitiesRenderer = new ns.EntitiesRenderer(config);
 
     const canvasManager = new ns.CanvasManager(
@@ -71,6 +72,7 @@
         }, 0);
         hud.tokens.textContent = state.player.tokensCollected + "/" + state.tokens.length;
         hud.aligned.textContent = aligned + "/" + state.polariscopes.length;
+        hud.trans.textContent = Math.round((state.opticsMetrics.avgTransmission || 0) * 100) + "%";
 
         if (!state.isPaused && state.allObjectivesComplete) {
           hud.mode.textContent = "STABILIZED";
@@ -84,7 +86,6 @@
         state.engine.renderTimeMs = metrics.renderTimeMs;
         state.engine.subSteps = metrics.subSteps;
         hud.fps.textContent = String(metrics.fps);
-        hud.frameMs.textContent = metrics.frameTimeMs.toFixed(1) + "ms";
       },
       onPauseChange: function (paused) {
         state.isPaused = paused;
@@ -92,7 +93,7 @@
         hud.mode.textContent = state.mode;
         hud.status.textContent = paused
           ? "PAUSED — [P/SPACE] RESUME | [.] STEP"
-          : "[A/D] MOVE • [W] HOP • [Q/E] OR DRAG ROTATE • [P] PAUSE";
+          : "[A/D] MOVE • [Q/E] POL • [Z/C] ANA • [X] DF/BF • [V] λ/4";
       }
     });
 
@@ -106,7 +107,7 @@
       onReset: function () {
         state.reset();
         hud.mode.textContent = "RUNNING";
-        hud.status.textContent = "[A/D] MOVE • [W] HOP • [Q/E] OR DRAG ROTATE • [P] PAUSE";
+        hud.status.textContent = "[A/D] MOVE • [Q/E] POL • [Z/C] ANA • [X] DF/BF • [V] λ/4";
       }
     });
 
@@ -123,6 +124,10 @@
 
     renderSystem.registerLayer("animations", 20, function (ctx, st, alpha) {
       animationRenderer.render(ctx, st, alpha);
+    }, { worldSpace: true });
+
+    renderSystem.registerLayer("viticAssembly", 26, function (ctx, st, alpha) {
+      viticRenderer.render(ctx, st, alpha);
     }, { worldSpace: true });
 
     renderSystem.registerLayer("entities", 30, function (ctx, st, alpha) {

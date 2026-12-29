@@ -1,4 +1,4 @@
-/* G12288 ISOTOPE POLARISCOPE — Keyboard & Pointer Input Controller */
+/* G12288 ISOTOPE POLARISCOPE — Keyboard & Pointer Input Controller (Phase 5) */
 (function (root) {
   "use strict";
 
@@ -14,11 +14,14 @@
         right: false,
         up: false,
         rotateCCW: false,
-        rotateCW: false
+        rotateCW: false,
+        analyzerCCW: false,
+        analyzerCW: false
       };
 
       this.drag = {
         active: false,
+        target: "polarizer", // "polarizer" or "analyzer"
         unitId: -1,
         lastAngle: 0
       };
@@ -57,11 +60,31 @@
       for (let i = 0; i < units.length; i += 1) {
         const u = units[i];
         const dist = Math.hypot(x - u.x, y - u.y);
-        if (dist <= u.radius + 14) {
+        if (dist <= u.radius + 16) {
           return u;
         }
       }
       return null;
+    }
+
+    _toggleFieldMode() {
+      const u = this.state.polariscopes[this.state.player.activeUnitId];
+      if (!u) return;
+      if (u.fieldMode === "DARK") {
+        u.fieldMode = "BRIGHT";
+        u.analyzerAngle = u.angle;
+      } else {
+        u.fieldMode = "DARK";
+        u.analyzerAngle = u.angle + Math.PI * 0.5;
+      }
+      u.inspected = true;
+    }
+
+    _toggleQuarterWave() {
+      const u = this.state.polariscopes[this.state.player.activeUnitId];
+      if (!u) return;
+      u.quarterWaveActive = !u.quarterWaveActive;
+      u.inspected = true;
     }
 
     _onKeyDown(event) {
@@ -77,6 +100,14 @@
         this.keys.rotateCCW = true;
       } else if (k === "e" || k === "E") {
         this.keys.rotateCW = true;
+      } else if (k === "z" || k === "Z") {
+        this.keys.analyzerCCW = true;
+      } else if (k === "c" || k === "C") {
+        this.keys.analyzerCW = true;
+      } else if (k === "x" || k === "X") {
+        this._toggleFieldMode();
+      } else if (k === "v" || k === "V") {
+        this._toggleQuarterWave();
       } else if (event.code === "Space" || k === "p" || k === "P") {
         event.preventDefault();
         if (this.callbacks.onTogglePause) this.callbacks.onTogglePause();
@@ -100,6 +131,10 @@
         this.keys.rotateCCW = false;
       } else if (k === "e" || k === "E") {
         this.keys.rotateCW = false;
+      } else if (k === "z" || k === "Z") {
+        this.keys.analyzerCCW = false;
+      } else if (k === "c" || k === "C") {
+        this.keys.analyzerCW = false;
       }
     }
 
@@ -114,7 +149,12 @@
           let delta = ang - this.drag.lastAngle;
           while (delta > Math.PI) delta -= Math.PI * 2;
           while (delta < -Math.PI) delta += Math.PI * 2;
-          unit.angle += delta;
+
+          if (this.drag.target === "analyzer") {
+            unit.analyzerAngle += delta;
+          } else {
+            unit.angle += delta;
+          }
           this.drag.lastAngle = ang;
         }
       }
@@ -130,6 +170,7 @@
         this._selectUnit(hit.id);
         this.drag.active = true;
         this.drag.unitId = hit.id;
+        this.drag.target = event.shiftKey ? "analyzer" : "polarizer";
         this.drag.lastAngle = Math.atan2(world.y - hit.y, world.x - hit.x);
       }
     }
@@ -151,7 +192,12 @@
       }
       event.preventDefault();
       const dir = Math.sign(event.deltaY);
-      unit.angle += dir * 0.095;
+      if (event.shiftKey) {
+        unit.analyzerAngle += dir * 0.085;
+      } else {
+        unit.angle += dir * 0.095;
+      }
+      unit.inspected = true;
     }
 
     destroy() {

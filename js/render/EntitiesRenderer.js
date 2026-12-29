@@ -21,8 +21,6 @@
       const p = this.config.PALETTE;
       const interp = Math.max(0, Math.min(1, alpha));
 
-      this._drawBridgeStressHints(ctx, state, p);
-      this._drawPolariscopeUnits(ctx, state, interp, p);
       this._drawCalibratorLink(ctx, state, interp, p);
       this._drawEnergyTokens(ctx, state, p);
       this._drawPlayer(ctx, state, interp, p);

@@ -86,10 +86,18 @@
         energyTokens: true,
         polariscopeUnits: true,
         scientificObjectives: true,
-        stressField: false,
-        crossFilters: false,
+        viticAssembly: true,
+        crossFilters: true,
+        stressField: true,
         isotopeDecay: false,
         audioEngine: false
+      };
+
+      this.opticsMetrics = {
+        avgTransmission: 0,
+        avgClarity: 0,
+        alignedCount: 0,
+        crossedCount: 0
       };
     }
 

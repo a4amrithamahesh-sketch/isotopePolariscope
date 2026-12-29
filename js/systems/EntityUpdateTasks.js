@@ -1,14 +1,6 @@
-/* G12288 ISOTOPE POLARISCOPE — Phase 4 Entity Update Tasks */
+/* G12288 ISOTOPE POLARISCOPE — Phase 5 Entity & Optical Update Tasks */
 (function (root) {
   "use strict";
-
-  function angleDiffModuloPi(a, b) {
-    // Polarizing cross-filters have 180° (PI) axial symmetry
-    let d = (a - b) % Math.PI;
-    if (d > Math.PI * 0.5) d -= Math.PI;
-    if (d < -Math.PI * 0.5) d += Math.PI;
-    return d;
-  }
 
   function registerEntityTasks(updateSystem, input) {
     // 25 — Player operator locomotion & calibrator targeting
@@ -110,12 +102,12 @@
       }
     }, 32);
 
-    // 35 — Interactive polariscope units rotation & cross-filter alignment
+    // 35 — Interactive Vitic polariscope units (polarizer + analyzer + photoelastic optics)
     updateSystem.register("polariscopeUnits", function (dt, state, config) {
+      const optics = root.G12288.OpticalPhysics;
       const units = state.polariscopes;
       const pl = state.player;
       const pc = config.POLARISCOPES;
-      const tolRad = (pc.alignmentToleranceDeg * Math.PI) / 180;
       const keys = input.keys;
 
       // Nearest unit inspection convenience when player moves closely beneath it
@@ -124,7 +116,8 @@
       for (let i = 0; i < units.length; i += 1) {
         const u = units[i];
         u.prevAngle = u.angle;
-        const hover = state.pointer.inside && Math.hypot(state.pointer.x - u.x, state.pointer.y - u.y) <= u.radius + 14;
+        u.prevAnalyzerAngle = u.analyzerAngle;
+        const hover = state.pointer.inside && Math.hypot(state.pointer.x - u.x, state.pointer.y - u.y) <= u.radius + 16;
         u.hovered = hover;
 
         const pDist = Math.abs(pl.x - u.x);
@@ -145,27 +138,31 @@
         }
       }
 
-      // Keyboard rotation on currently selected unit
+      // Keyboard rotation on currently selected unit: [Q/E] Polarizer, [Z/C] Analyzer
       const activeUnit = units[pl.activeUnitId];
       if (activeUnit) {
-        let rotInput = 0;
-        if (keys.rotateCCW) rotInput -= 1;
-        if (keys.rotateCW) rotInput += 1;
-        if (rotInput !== 0) {
-          activeUnit.angle += rotInput * pc.rotateSpeed * dt;
+        let polRot = 0;
+        if (keys.rotateCCW) polRot -= 1;
+        if (keys.rotateCW) polRot += 1;
+        if (polRot !== 0) {
+          activeUnit.angle += polRot * pc.rotateSpeed * dt;
+          activeUnit.inspected = true;
+        }
+
+        let anaRot = 0;
+        if (keys.analyzerCCW) anaRot -= 1;
+        if (keys.analyzerCW) anaRot += 1;
+        if (anaRot !== 0) {
+          activeUnit.analyzerAngle += anaRot * pc.analyzerRotateSpeed * dt;
           activeUnit.inspected = true;
         }
       }
 
-      // Evaluate cross-filter alignment accuracy per unit
+      // Evaluate full Malus/photoelastic cross-filter state per unit
       for (let i = 0; i < units.length; i += 1) {
         const u = units[i];
-        const diff = Math.abs(angleDiffModuloPi(u.angle, u.targetAngle));
-        const normalized = Math.max(0, 1 - diff / (Math.PI * 0.5));
-        u.alignment = normalized;
-
         const wasAligned = u.aligned;
-        u.aligned = diff <= tolRad;
+        optics.evaluateUnitOptics(u, config);
 
         if (u.aligned && !wasAligned) {
           u.justAlignedTimer = 0.7;
@@ -175,6 +172,8 @@
           u.justAlignedTimer = Math.max(0, u.justAlignedTimer - dt);
         }
       }
+
+      state.opticsMetrics = optics.computeBenchMetrics(units);
     }, 35);
 
     // 45 — Short-lived FX burst particles
