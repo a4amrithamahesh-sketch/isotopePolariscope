@@ -20,10 +20,10 @@
       this._drawGantryCalibrationSweep(ctx, state, interp, p);
       this._drawPolarizedBeamWave(ctx, state, interp, p);
       this._drawBridgeOpticalScan(ctx, state, interp, p);
+    }
 
-      if (state.isPaused) {
-        this._drawPauseOverlay(ctx, p);
-      }
+    renderPauseOverlay(ctx) {
+      this._drawPauseOverlay(ctx, this.config.PALETTE);
     }
 
     _drawCyclotronFieldFlares(ctx, state, alpha, p) {

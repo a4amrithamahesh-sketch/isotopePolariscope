@@ -1,4 +1,4 @@
-/* G12288 ISOTOPE POLARISCOPE — Phase 3 Engine Bootstrap Entry Point */
+/* G12288 ISOTOPE POLARISCOPE — Phase 4 Bootstrap Entry Point */
 (function (root) {
   "use strict";
 
@@ -26,9 +26,9 @@
     const hud = {
       phase: document.getElementById("hudPhase"),
       mode: document.getElementById("hudMode"),
-      resolution: document.getElementById("hudResolution"),
+      tokens: document.getElementById("hudTokens"),
+      aligned: document.getElementById("hudAligned"),
       frameMs: document.getElementById("hudFrameMs"),
-      dpr: document.getElementById("hudDpr"),
       fps: document.getElementById("hudFps"),
       clock: document.getElementById("hudClock"),
       status: document.getElementById("hudStatus")
@@ -41,23 +41,7 @@
     const backdropRenderer = new ns.LabBackdropRenderer(config);
     const cyclotronRenderer = new ns.CyclotronLabRenderer(config);
     const animationRenderer = new ns.AnimationRenderer(config);
-
-    // Register ordered render pipeline layers
-    renderSystem.registerLayer("backdrop", 0, function (ctx, st) {
-      backdropRenderer.renderBase(ctx, st);
-    }, { worldSpace: false });
-
-    renderSystem.registerLayer("cyclotronLab", 10, function (ctx, st) {
-      cyclotronRenderer.render(ctx, st);
-    }, { worldSpace: true });
-
-    renderSystem.registerLayer("animations", 20, function (ctx, st, alpha) {
-      animationRenderer.render(ctx, st, alpha);
-    }, { worldSpace: true });
-
-    renderSystem.registerLayer("overlay", 90, function (ctx, st) {
-      backdropRenderer.renderOverlay(ctx, st);
-    }, { worldSpace: false });
+    const entitiesRenderer = new ns.EntitiesRenderer(config);
 
     const canvasManager = new ns.CanvasManager(
       canvas,
@@ -66,23 +50,8 @@
       config,
       function (metrics) {
         state.setViewport(metrics);
-        hud.resolution.textContent = metrics.cssWidth + "×" + metrics.cssHeight;
-        hud.dpr.textContent = metrics.dpr.toFixed(1);
       }
     );
-
-    hud.phase.textContent = String(config.CURRENT_PHASE).padStart(2, "0");
-    hud.mode.textContent = state.mode;
-
-    // Baseline pointer tracking for polariscope interaction phases
-    canvas.addEventListener("pointermove", function (event) {
-      const world = canvasManager.clientToWorld(event.clientX, event.clientY);
-      state.setPointer(world.x, world.y, true);
-    });
-
-    canvas.addEventListener("pointerleave", function () {
-      state.setPointer(state.pointer.x, state.pointer.y, false);
-    });
 
     const loop = new ns.GameLoop({
       maxDt: config.MAX_FRAME_DT,
@@ -96,6 +65,17 @@
         canvasManager.clear();
         renderSystem.render(canvasManager.ctx, state, alpha);
         hud.clock.textContent = formatClock(state.elapsedTime);
+
+        const aligned = state.polariscopes.reduce(function (acc, u) {
+          return acc + (u.aligned ? 1 : 0);
+        }, 0);
+        hud.tokens.textContent = state.player.tokensCollected + "/" + state.tokens.length;
+        hud.aligned.textContent = aligned + "/" + state.polariscopes.length;
+
+        if (!state.isPaused && state.allObjectivesComplete) {
+          hud.mode.textContent = "STABILIZED";
+          hud.status.textContent = "ALL OBJECTIVES COMPLETE — [R] RESET";
+        }
       },
       onMetrics: function (metrics) {
         state.fps = metrics.fps;
@@ -112,33 +92,67 @@
         hud.mode.textContent = state.mode;
         hud.status.textContent = paused
           ? "PAUSED — [P/SPACE] RESUME | [.] STEP"
-          : "ENGINE ACTIVE — [P/SPACE] PAUSE";
+          : "[A/D] MOVE • [W] HOP • [Q/E] OR DRAG ROTATE • [P] PAUSE";
       }
     });
 
-    // Keyboard controls for simulation loop inspection
-    window.addEventListener("keydown", function (event) {
-      if (event.code === "Space" || event.key === "p" || event.key === "P") {
-        event.preventDefault();
+    const inputController = new ns.InputController(canvas, canvasManager, state, {
+      onTogglePause: function () {
         loop.togglePause();
-      } else if (event.key === "." && loop.isPaused()) {
-        event.preventDefault();
+      },
+      onStepFrame: function () {
         loop.stepOnce();
+      },
+      onReset: function () {
+        state.reset();
+        hud.mode.textContent = "RUNNING";
+        hud.status.textContent = "[A/D] MOVE • [W] HOP • [Q/E] OR DRAG ROTATE • [P] PAUSE";
       }
     });
+
+    ns.registerEntityTasks(updateSystem, inputController);
+
+    // Ordered render layers
+    renderSystem.registerLayer("backdrop", 0, function (ctx, st) {
+      backdropRenderer.renderBase(ctx, st);
+    }, { worldSpace: false });
+
+    renderSystem.registerLayer("cyclotronLab", 10, function (ctx, st) {
+      cyclotronRenderer.render(ctx, st);
+    }, { worldSpace: true });
+
+    renderSystem.registerLayer("animations", 20, function (ctx, st, alpha) {
+      animationRenderer.render(ctx, st, alpha);
+    }, { worldSpace: true });
+
+    renderSystem.registerLayer("entities", 30, function (ctx, st, alpha) {
+      entitiesRenderer.render(ctx, st, alpha);
+    }, { worldSpace: true });
+
+    renderSystem.registerLayer("overlay", 90, function (ctx, st) {
+      if (st.isPaused) {
+        animationRenderer.renderPauseOverlay(ctx);
+      }
+      backdropRenderer.renderOverlay(ctx, st);
+    }, { worldSpace: false });
+
+    hud.phase.textContent = String(config.CURRENT_PHASE).padStart(2, "0");
+    hud.mode.textContent = state.mode;
 
     loop.start();
 
-    // Shared runtime handle for Phases 4–20
+    // Shared runtime handle for Phases 5–20
     root.PolariscopeApp = {
       config,
       state,
       canvasManager,
+      inputController,
       updateSystem,
       renderSystem,
       backdropRenderer,
       cyclotronRenderer,
       animationRenderer,
+      entitiesRenderer,
       loop,
       hud
     };

@@ -1,0 +1,227 @@
+/* G12288 ISOTOPE POLARISCOPE — Phase 4 Entity Update Tasks */
+(function (root) {
+  "use strict";
+
+  function angleDiffModuloPi(a, b) {
+    // Polarizing cross-filters have 180° (PI) axial symmetry
+    let d = (a - b) % Math.PI;
+    if (d > Math.PI * 0.5) d -= Math.PI;
+    if (d < -Math.PI * 0.5) d += Math.PI;
+    return d;
+  }
+
+  function registerEntityTasks(updateSystem, input) {
+    // 25 — Player operator locomotion & calibrator targeting
+    updateSystem.register("playerMovement", function (dt, state, config) {
+      const pl = state.player;
+      const cfg = config.PLAYER;
+      const keys = input.keys;
+
+      pl.prevX = pl.x;
+      pl.prevY = pl.y;
+
+      let moveDir = 0;
+      if (keys.left) moveDir -= 1;
+      if (keys.right) moveDir += 1;
+
+      if (moveDir !== 0) {
+        pl.vx += moveDir * cfg.accel * dt;
+        pl.facing = moveDir;
+        pl.walkCycle += dt * 11;
+      } else {
+        pl.vx *= Math.exp(-cfg.friction * dt);
+        if (Math.abs(pl.vx) < 2) pl.vx = 0;
+      }
+
+      if (pl.vx > cfg.walkSpeed) pl.vx = cfg.walkSpeed;
+      if (pl.vx < -cfg.walkSpeed) pl.vx = -cfg.walkSpeed;
+
+      // Micro-hop boost to collect elevated isotope tokens
+      if (keys.up && pl.grounded) {
+        pl.vy = cfg.hopVelocity;
+        pl.grounded = false;
+      }
+
+      pl.vy += cfg.gravity * dt;
+      pl.x += pl.vx * dt;
+      pl.y += pl.vy * dt;
+
+      if (pl.x < cfg.minX) {
+        pl.x = cfg.minX;
+        pl.vx = 0;
+      } else if (pl.x > cfg.maxX) {
+        pl.x = cfg.maxX;
+        pl.vx = 0;
+      }
+
+      if (pl.y >= cfg.groundY) {
+        pl.y = cfg.groundY;
+        pl.vy = 0;
+        pl.grounded = true;
+      }
+
+      // Smoothly auto-aim optical calibrator toward selected unit (or nearest while walking)
+      const activeUnit = state.polariscopes[pl.activeUnitId];
+      if (activeUnit) {
+        pl.aimX += (activeUnit.x - pl.aimX) * Math.min(1, dt * 12);
+        pl.aimY += (activeUnit.y - pl.aimY) * Math.min(1, dt * 12);
+      }
+    }, 25);
+
+    // 32 — Lightweight isotope energy tokens (hover, magnetic pull, collection)
+    updateSystem.register("energyTokens", function (dt, state, config) {
+      const pl = state.player;
+      const cfg = config.PLAYER;
+      const tokens = state.tokens;
+
+      for (let i = 0; i < tokens.length; i += 1) {
+        const tk = tokens[i];
+        if (tk.collected) continue;
+
+        tk.bobPhase += dt * 2.6;
+        tk.spin += dt * 1.9;
+
+        const targetBobY = tk.baseY + Math.sin(tk.bobPhase) * 6;
+        const dx = pl.x - tk.x;
+        const dy = pl.y - 30 - tk.y;
+        const dist = Math.hypot(dx, dy);
+
+        if (dist < cfg.magnetRadius) {
+          tk.magnetized = true;
+          const pull = 280 * (1 - dist / cfg.magnetRadius) + 80;
+          tk.x += (dx / (dist || 1)) * pull * dt;
+          tk.y += (dy / (dist || 1)) * pull * dt;
+        } else {
+          tk.magnetized = false;
+          tk.x += (tk.baseX - tk.x) * Math.min(1, dt * 3);
+          tk.y += (targetBobY - tk.y) * Math.min(1, dt * 5);
+        }
+
+        if (dist < cfg.pickupRadius) {
+          tk.collected = true;
+          pl.tokensCollected += 1;
+          pl.energy = Math.min(pl.maxEnergy, pl.energy + tk.energyValue);
+          const color =
+            tk.hue === "amber" ? config.PALETTE.amber :
+            tk.hue === "emerald" ? config.PALETTE.emerald :
+            config.PALETTE.cyan;
+          state.spawnBurst(tk.x, tk.y, color, 12);
+        }
+      }
+    }, 32);
+
+    // 35 — Interactive polariscope units rotation & cross-filter alignment
+    updateSystem.register("polariscopeUnits", function (dt, state, config) {
+      const units = state.polariscopes;
+      const pl = state.player;
+      const pc = config.POLARISCOPES;
+      const tolRad = (pc.alignmentToleranceDeg * Math.PI) / 180;
+      const keys = input.keys;
+
+      // Nearest unit inspection convenience when player moves closely beneath it
+      let closestId = pl.activeUnitId;
+      let closestDist = Infinity;
+      for (let i = 0; i < units.length; i += 1) {
+        const u = units[i];
+        u.prevAngle = u.angle;
+        const hover = state.pointer.inside && Math.hypot(state.pointer.x - u.x, state.pointer.y - u.y) <= u.radius + 14;
+        u.hovered = hover;
+
+        const pDist = Math.abs(pl.x - u.x);
+        if (pDist < closestDist) {
+          closestDist = pDist;
+          closestId = u.id;
+        }
+      }
+
+      if (Math.abs(pl.vx) > 25 && closestDist < 95 && !input.drag.active) {
+        for (let i = 0; i < units.length; i += 1) {
+          const isSel = units[i].id === closestId;
+          units[i].selected = isSel;
+          if (isSel) {
+            units[i].inspected = true;
+            pl.activeUnitId = closestId;
+          }
+        }
+      }
+
+      // Keyboard rotation on currently selected unit
+      const activeUnit = units[pl.activeUnitId];
+      if (activeUnit) {
+        let rotInput = 0;
+        if (keys.rotateCCW) rotInput -= 1;
+        if (keys.rotateCW) rotInput += 1;
+        if (rotInput !== 0) {
+          activeUnit.angle += rotInput * pc.rotateSpeed * dt;
+          activeUnit.inspected = true;
+        }
+      }
+
+      // Evaluate cross-filter alignment accuracy per unit
+      for (let i = 0; i < units.length; i += 1) {
+        const u = units[i];
+        const diff = Math.abs(angleDiffModuloPi(u.angle, u.targetAngle));
+        const normalized = Math.max(0, 1 - diff / (Math.PI * 0.5));
+        u.alignment = normalized;
+
+        const wasAligned = u.aligned;
+        u.aligned = diff <= tolRad;
+
+        if (u.aligned && !wasAligned) {
+          u.justAlignedTimer = 0.7;
+          state.spawnBurst(u.x, u.y, config.PALETTE.emerald, 16);
+          state.addCameraShake(3.2);
+        } else if (u.justAlignedTimer > 0) {
+          u.justAlignedTimer = Math.max(0, u.justAlignedTimer - dt);
+        }
+      }
+    }, 35);
+
+    // 45 — Short-lived FX burst particles
+    updateSystem.register("fxParticles", function (dt, state) {
+      const fx = state.fxParticles;
+      for (let i = fx.length - 1; i >= 0; i -= 1) {
+        const p = fx[i];
+        p.life -= dt;
+        if (p.life <= 0) {
+          fx.splice(i, 1);
+          continue;
+        }
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vy += 120 * dt;
+        p.vx *= Math.exp(-3.5 * dt);
+      }
+    }, 45);
+
+    // 55 — Scientific game objectives evaluation
+    updateSystem.register("scientificObjectives", function (dt, state) {
+      const objs = state.objectives;
+      const units = state.polariscopes;
+      let alignedCount = 0;
+      let inspectedCount = 0;
+
+      for (let i = 0; i < units.length; i += 1) {
+        if (units[i].aligned) alignedCount += 1;
+        if (units[i].inspected) inspectedCount += 1;
+      }
+
+      objs[0].current = Math.min(objs[0].target, state.player.tokensCollected);
+      objs[0].complete = objs[0].current >= objs[0].target;
+
+      objs[1].current = Math.min(objs[1].target, inspectedCount);
+      objs[1].complete = objs[1].current >= objs[1].target;
+
+      objs[2].current = alignedCount;
+      objs[2].complete = alignedCount >= objs[2].target;
+
+      objs[3].current = objs[2].complete ? 1 : 0;
+      objs[3].complete = objs[2].complete;
+
+      state.allObjectivesComplete = objs[0].complete && objs[1].complete && objs[2].complete && objs[3].complete;
+    }, 55);
+  }
+
+  root.G12288 = root.G12288 || {};
+  root.G12288.registerEntityTasks = registerEntityTasks;
+})(window);

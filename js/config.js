@@ -7,7 +7,7 @@
     GENRE: "SIMULATION",
     DIFFICULTY: "HARD",
     CORE_MECHANIC: "HALF-LIFE POLARISCOPE",
-    CURRENT_PHASE: 3,
+    CURRENT_PHASE: 4,
     TOTAL_PHASES: 20,
 
     // Logical simulation coordinate space (16:9 precision optical bench)
@@ -114,6 +114,41 @@
       bayCount: 5,
       pillarOffsets: Object.freeze([0, 1, 2, 3, 4, 5]),
       abutmentWidth: 66
+    }),
+
+    // Phase 4 Player Operator
+    PLAYER: Object.freeze({
+      startX: 300,
+      groundY: 548,
+      walkSpeed: 290,
+      accel: 1650,
+      friction: 11,
+      hopVelocity: -360,
+      gravity: 980,
+      width: 28,
+      height: 56,
+      minX: 118,
+      maxX: 1162,
+      pickupRadius: 42,
+      magnetRadius: 110,
+      interactRadius: 175
+    }),
+
+    // Interactive Polariscope Units (mounted over bridge bays BG-01..BG-05)
+    POLARISCOPES: Object.freeze({
+      unitYOffset: 34,
+      radius: 36,
+      rotateSpeed: 1.75,
+      alignmentToleranceDeg: 7.5,
+      targetAnglesDeg: Object.freeze([25, 118, 62, 154, 90]),
+      initialAnglesDeg: Object.freeze([78, 34, 146, 82, 18])
+    }),
+
+    // Lightweight Floating Energy Tokens
+    TOKENS: Object.freeze({
+      count: 10,
+      radius: 10,
+      energyValue: 10
     })
   });
 

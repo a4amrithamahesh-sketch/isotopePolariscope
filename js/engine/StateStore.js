@@ -9,6 +9,8 @@
     }
 
     reset() {
+      const entities = root.G12288.Entities;
+
       this.mode = "RUNNING";
       this.phase = this.config.CURRENT_PHASE;
       this.elapsedTime = 0;
@@ -46,7 +48,8 @@
       this.pointer = {
         x: this.config.WORLD_WIDTH * 0.5,
         y: this.config.WORLD_HEIGHT * 0.5,
-        inside: false
+        inside: false,
+        down: false
       };
 
       this.cyclotron = {
@@ -64,15 +67,26 @@
       this.ambientParticles = this._createAmbientParticles();
       this.animation = this._createAnimationState();
 
-      // Subsystem readiness flags (updated progressively Phases 1–20)
+      // Phase 4 entities
+      this.player = entities.createPlayer(this.config);
+      this.polariscopes = entities.createPolariscopeUnits(this.config, this.bridge.segments);
+      this.tokens = entities.createEnergyTokens(this.config);
+      this.objectives = entities.createObjectives(this.tokens.length, this.polariscopes.length);
+      this.fxParticles = [];
+      this.allObjectivesComplete = false;
+
+      // Subsystem readiness flags
       this.subsystems = {
         cyclotronScene: true,
         glassBridge: true,
         updateSystem: true,
         renderSystem: true,
         animationSystem: true,
+        playerCharacter: true,
+        energyTokens: true,
+        polariscopeUnits: true,
+        scientificObjectives: true,
         stressField: false,
-        polariscopeUnits: false,
         crossFilters: false,
         isotopeDecay: false,
         audioEngine: false
@@ -194,6 +208,24 @@
         coilTimer: 0,
         beamPackets: packets
       };
+    }
+
+    spawnBurst(x, y, color, count) {
+      const n = count || 12;
+      for (let i = 0; i < n; i += 1) {
+        const angle = (i / n) * Math.PI * 2 + (Math.random() - 0.5) * 0.4;
+        const speed = 45 + Math.random() * 115;
+        this.fxParticles.push({
+          x: x,
+          y: y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 20,
+          life: 0.45 + Math.random() * 0.35,
+          maxLife: 0.8,
+          size: 1.8 + Math.random() * 2.2,
+          color: color
+        });
+      }
     }
 
     addCameraShake(amount) {
